@@ -1,21 +1,21 @@
 use ratatui::{
-    layout::Alignment,
-    style::{Color, Style},
-    widgets::{Block, BorderType, Borders, Paragraph, Tabs},
-    Frame,
-    prelude::*,
+    Frame, 
+    layout::Alignment, 
+    prelude::*, 
+    style::{Color, Style}, 
+    widgets::{Block, BorderType, Paragraph, Tabs, Borders},
 };
-
+use std::rc::Rc;
 use crate::app::App;
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let area = frame.area();
+    let area: Rect = frame.area();
 
-    let layout = Layout::default()
+    let layout: Rc<[Rect]> = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
             Constraint::Length(1), // title
-            Constraint::Length(2), // tabs
+            Constraint::Length(1), // tabs
             Constraint::Min(1),    // content
         ])
         .split(area);
@@ -26,10 +26,10 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 }
 
 fn render_title(frame: &mut Frame, area: Rect) {
-    let block = Block::default()
+    let block: Block<'_> = Block::default()
         .title(" HyDoCo - Hyprland Dots Config ")
         .title_alignment(Alignment::Center)
-        .borders(Borders::TOP)
+        .borders(Borders::TOP)//need it?
         .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(Color::Green));
 
@@ -37,15 +37,7 @@ fn render_title(frame: &mut Frame, area: Rect) {
 }
 
 fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
-    let block = Block::default()
-        .borders(Borders::BOTTOM)
-        .border_style(Style::default().fg(Color::Green));
-
-    let tabs_area = block.inner(area);
-
-    frame.render_widget(block, area);
-
-    let tabs = Tabs::new(vec![
+    let tabs: Tabs<'_> = Tabs::new(vec![
         "Main",
         "Appearance",
         "Animations",
@@ -64,13 +56,13 @@ fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
     .divider("│")
     .padding(" ", " ");
 
-    frame.render_widget(tabs, tabs_area);
+    frame.render_widget(tabs, area);
 }
 
 
 /// Render the tab content.
 pub fn render_content(frame: &mut Frame, area: Rect, tab: u8) {
-    let text = match tab {
+    let text: &str = match tab {
         0 => main_page(),
         1 => appearance_page(),
         2 => animations_page(),
@@ -79,7 +71,7 @@ pub fn render_content(frame: &mut Frame, area: Rect, tab: u8) {
         5 => laptop_page(),
         _ => unreachable!(),
     };
-    let block = Paragraph::new(text)
+    let block: Paragraph<'_> = Paragraph::new(text)
         .alignment(Alignment::Center)
         .block(Block::bordered());
     frame.render_widget(block, area);
