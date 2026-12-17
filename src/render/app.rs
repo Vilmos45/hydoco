@@ -1,22 +1,16 @@
-/// Application.
 #[derive(Debug, Default)]
 pub struct App {
-    /// should the application exit?
     pub should_quit: bool,
-    /// tab
     pub tab: u8,
 }
 
 impl App {
-    /// Constructs a new instance of [`App`].
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Handles the tick event of the terminal.
-    pub fn tick(&self) {}
+    pub fn tick(&self) {}//terminal tick event
 
-    /// Set should_quit to true to quit the application.
     pub fn quit(&mut self) {
         self.should_quit = true;
     }

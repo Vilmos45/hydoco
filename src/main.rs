@@ -1,19 +1,12 @@
-/// Application.
-pub mod app;
-/// Terminal events handler.
-pub mod event;
-/// Widget renderer.
-pub mod ui;
-/// Terminal user interface.
-pub mod tui;
-/// Application updater.
-pub mod update;
-use app::App;
+mod render;
+
+use crate::render::app::App;
+use crate::render::event::{Event, EventHandler};
+use crate::render::tui::Tui;
+use crate::render::update::update;
+
 use color_eyre::Result;
-use event::{Event, EventHandler};
 use ratatui::{backend::CrosstermBackend, Terminal};
-use tui::Tui;
-use update::update;
 
 fn main() -> Result<()> {
     // Create an application.

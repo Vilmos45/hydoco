@@ -1,6 +1,9 @@
 # HyDoCo - Hyparland Dots Costumizer
 
-## Appearance
+## How to run:
+... I'm trying to make hydoco work with every possible hyprland configuration, but there's no guarantee, that it will also work with yours.
+
+### Appearance
 Gaps
 Borders
 Border size
@@ -8,25 +11,31 @@ Rounding
 Blur
 Shadows
 
-## Animations
+### Animations
 Enable
 Speed
 Preset
 
-## Windows
+### Windows
 Floating
 Tiling
 Focus
 Window rules
 
-## Input
+### Input
 Keyboard
 Mouse
 Touchpad
 Gestures
 
-## Laptop
+### Laptop
 ...
 
-## Waybar
+### Waybar
 ...
+
+## How to build:
+dependencies:
+- a rust compiler
+
+Just run the ```./build.sh``` (cargo build) to build, the build will be generated in target/release. Then run: ```cargo run``` to run the project.

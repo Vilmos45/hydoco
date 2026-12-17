@@ -1,12 +1,12 @@
 use ratatui::{
-    Frame, 
-    layout::Alignment, 
-    prelude::*, 
-    style::{Color, Style}, 
+    Frame,
+    layout::Alignment,
+    prelude::*,
+    style::{Color, Style},
     widgets::{Block, BorderType, Paragraph, Tabs, Borders},
 };
 use std::rc::Rc;
-use crate::app::App;
+use crate::render::app::App;
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let area: Rect = frame.area();
@@ -27,11 +27,11 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
 fn render_title(frame: &mut Frame, area: Rect) {
     let block: Block<'_> = Block::default()
-        .title(" HyDoCo - Hyprland Dots Config ")
+        .title(" HyDoCo - Hyprland Dots Costumizer ")
         .title_alignment(Alignment::Center)
         .borders(Borders::TOP)//need it?
         .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(Color::Green));
+        .border_style(Style::default().fg(Color::Rgb(183, 225, 183)));
 
     frame.render_widget(block, area);
 }
@@ -49,9 +49,9 @@ fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
     .style(Style::default().fg(Color::White))
     .highlight_style(
         Style::default()
-            .fg(Color::Black)
-            .bg(Color::Magenta)
-            .bold(),
+            .fg(Color::Rgb(203, 255, 203))
+            .bold()
+            .underlined(),
     )
     .divider("│")
     .padding(" ", " ");
@@ -78,7 +78,7 @@ pub fn render_content(frame: &mut Frame, area: Rect, tab: u8) {
 }
 
 pub fn main_page() -> &'static str {
-    return 
+    return
     "Press 'Esc', 'Ctrl-C' or 'q' to quit.\n\
     Press 'TAB' to switch between widgets.\n";
 }
