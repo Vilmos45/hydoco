@@ -8,6 +8,9 @@ use ratatui::{
 use std::rc::Rc;
 use crate::render::app::App;
 
+use std::path::{Path, PathBuf};
+use std::fmt::Write;
+
 pub fn render(app: &mut App, frame: &mut Frame) {
     let area: Rect = frame.area();
 
@@ -59,10 +62,9 @@ fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
     frame.render_widget(tabs, area);
 }
 
-
 /// Render the tab content.
 pub fn render_content(frame: &mut Frame, area: Rect, tab: u8) {
-    let text: &str = match tab {
+    let text: String = match tab {
         0 => main_page(),
         1 => appearance_page(),
         2 => animations_page(),
@@ -72,33 +74,43 @@ pub fn render_content(frame: &mut Frame, area: Rect, tab: u8) {
         _ => unreachable!(),
     };
     let block: Paragraph<'_> = Paragraph::new(text)
-        .alignment(Alignment::Center)
+        .alignment(Alignment::Left)
         .block(Block::bordered());
     frame.render_widget(block, area);
 }
 
-pub fn main_page() -> &'static str {
-    return
-    "Press 'Esc', 'Ctrl-C' or 'q' to quit.\n\
-    Press 'TAB' to switch between widgets.\n";
+pub fn main_page() ->  String {
+    let mut status = String::from("Press 'Esc', 'Ctrl-C' or 'q' to quit.\n\
+                                           Press 'TAB' to switch between widgets.\n");
+    let programs: [&str; 6] = ["hyprland", "waybar", "rofi", "wofi", "hyprlock", "wallust"];
+    for program in programs {
+        write!(status, "\n{program}: ").unwrap();
+        if which::which(program).is_ok() {
+            status.push_str("Installed");
+        } else {
+            status.push_str("Not found");
+        }
+    }
+
+    return status;
 }
 
-pub fn appearance_page() -> &'static str {
-    return "Appearance settings go here.";
+pub fn appearance_page() -> String {
+    return "Appearance settings go here.".into();
 }
 
-pub fn animations_page() -> &'static str {
-    return "Animations settings go here.";
+pub fn animations_page() -> String {
+    return "Animations settings go here.".into();
 }
 
-pub fn windows_page() -> &'static str {
-    return "Windows settings go here.";
+pub fn windows_page() -> String {
+    return "Windows settings go here.".into();
 }
 
-pub fn input_page() -> &'static str {
-    return "Input settings go here.";
+pub fn input_page() -> String {
+    return "Input settings go here.".into();
 }
 
-pub fn laptop_page() -> &'static str {
-    return "Laptop settings go here.";
+pub fn laptop_page() -> String {
+    return "Laptop settings go here.".into();
 }
