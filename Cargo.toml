@@ -1,10 +1,12 @@
 [package]
-name = "fedora_utils"
+name = "hydoco"
 version = "0.1.0"
+authors = ["Vilmos45"]
 edition = "2024"
 
 [dependencies]
 color-eyre = "0.6.5"
 crossterm = "0.29.0"
 ratatui = "0.30.2"
-which = "8"
+which = "8.0.7"
+dirs = "7.0.0"

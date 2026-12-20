@@ -5,26 +5,24 @@ use ratatui::{
     style::{Color, Style},
     widgets::{Block, BorderType, Paragraph, Tabs, Borders},
 };
-use std::rc::Rc;
 use crate::render::app::App;
-
-use std::path::{Path, PathBuf};
-use std::fmt::Write;
+use crate::render::pages::home::main_page;
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let area: Rect = frame.area();
+    let area = frame.area();
 
-    let layout: Rc<[Rect]> = Layout::default()
+    let layout = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Length(1), // title
-            Constraint::Length(1), // tabs
-            Constraint::Min(1),    // content
+            Constraint::Length(1),
+            Constraint::Length(1),
+            Constraint::Min(0),
         ])
         .split(area);
 
     render_title(frame, layout[0]);
     render_tabs(frame, layout[1], app.tab);
+
     render_content(frame, layout[2], app.tab);
 }
 
@@ -64,53 +62,48 @@ fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
 
 /// Render the tab content.
 pub fn render_content(frame: &mut Frame, area: Rect, tab: u8) {
-    let text: String = match tab {
-        0 => main_page(),
-        1 => appearance_page(),
-        2 => animations_page(),
-        3 => windows_page(),
-        4 => input_page(),
-        5 => laptop_page(),
+    match tab {
+        0 => main_page(frame, area),
+        1 => appearance_page(frame, area),
+        2 => animations_page(frame, area),
+        3 => windows_page(frame, area),
+        4 => input_page(frame, area),
+        5 => laptop_page(frame, area),
         _ => unreachable!(),
     };
-    let block: Paragraph<'_> = Paragraph::new(text)
-        .alignment(Alignment::Left)
+}
+
+pub fn appearance_page(frame: &mut Frame<'_>, area: Rect) {
+    let paragraph: Paragraph<'_> = Paragraph::new("Appearance settings go here.")
+        .alignment(Alignment::Center)
         .block(Block::bordered());
-    frame.render_widget(block, area);
+    frame.render_widget(paragraph, area);
 }
 
-pub fn main_page() ->  String {
-    let mut status = String::from("Press 'Esc', 'Ctrl-C' or 'q' to quit.\n\
-                                           Press 'TAB' to switch between widgets.\n");
-    let programs: [&str; 6] = ["hyprland", "waybar", "rofi", "wofi", "hyprlock", "wallust"];
-    for program in programs {
-        write!(status, "\n{program}: ").unwrap();
-        if which::which(program).is_ok() {
-            status.push_str("Installed");
-        } else {
-            status.push_str("Not found");
-        }
-    }
-
-    return status;
+pub fn animations_page(frame: &mut Frame<'_>, area: Rect) {
+    let paragraph: Paragraph<'_> = Paragraph::new("Animations settings go here.")
+        .alignment(Alignment::Center)
+        .block(Block::bordered());
+    frame.render_widget(paragraph, area);
 }
 
-pub fn appearance_page() -> String {
-    return "Appearance settings go here.".into();
+pub fn windows_page(frame: &mut Frame<'_>, area: Rect) {
+    let paragraph: Paragraph<'_> = Paragraph::new("Windows settings go here.")
+        .alignment(Alignment::Center)
+        .block(Block::bordered());
+    frame.render_widget(paragraph, area);
 }
 
-pub fn animations_page() -> String {
-    return "Animations settings go here.".into();
+pub fn input_page(frame: &mut Frame<'_>, area: Rect) {
+    let paragraph: Paragraph<'_> = Paragraph::new("Input settings go here.")
+        .alignment(Alignment::Center)
+        .block(Block::bordered());
+    frame.render_widget(paragraph, area);
 }
 
-pub fn windows_page() -> String {
-    return "Windows settings go here.".into();
-}
-
-pub fn input_page() -> String {
-    return "Input settings go here.".into();
-}
-
-pub fn laptop_page() -> String {
-    return "Laptop settings go here.".into();
+pub fn laptop_page(frame: &mut Frame<'_>, area: Rect) {
+    let paragraph: Paragraph<'_> = Paragraph::new("Laptop settings go here.")
+        .alignment(Alignment::Center)
+        .block(Block::bordered());
+    frame.render_widget(paragraph, area);
 }
