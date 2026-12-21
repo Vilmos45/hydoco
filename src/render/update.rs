@@ -1,8 +1,8 @@
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
 
 use crate::render::app::App;
 
-pub fn update(app: &mut App, key_event: KeyEvent) {
+pub fn key_event(app: &mut App, key_event: KeyEvent) {
     match key_event.code {
         KeyCode::Esc | KeyCode::Char('q') => app.quit(),
         KeyCode::Char('c') | KeyCode::Char('C') if key_event.modifiers == KeyModifiers::CONTROL => {
@@ -12,4 +12,8 @@ pub fn update(app: &mut App, key_event: KeyEvent) {
         KeyCode::Left => app.previous_tab(),
         _ => {}
     };
+}
+
+pub fn mouse_event(app: &mut App, key_event: MouseEvent){
+
 }

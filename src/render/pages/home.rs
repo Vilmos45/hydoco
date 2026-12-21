@@ -1,14 +1,10 @@
 use ratatui::{
-    Frame,
-    layout::Alignment,
-    prelude::*,
-    style::{Color, Style},
-    widgets::{Block, Paragraph},
+    Frame, layout::Alignment, prelude::*, style::{Color, Style}, widgets::{Block, Paragraph},
 };
 use std::path::PathBuf;
 
 fn get_hyprland_config() -> Option<PathBuf> {
-    let config_dir = dirs::config_dir()?;
+    let config_dir: PathBuf = dirs::config_dir()?;
     Some(config_dir.join("hypr").join("hyprland.lua"))
 }
 
@@ -64,16 +60,18 @@ fn render_system_status (frame: &mut Frame, area: Rect) {
     let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
             Block::bordered()
-                .title(" System status ")
+            .title(" System status ")
         );
 
     frame.render_widget(paragraph, area);
 }
 
-fn render_hyprland_files(frame: &mut Frame, area: Rect) {
-    let mut lines = Vec::new();
+fn render_backup(frame: &mut Frame, area: Rect) {
+    let mut lines: Vec<Line<'_>> = Vec::new();
+    lines.push(Line::from("Press ctrl + 'S' to backup your config files").alignment(Alignment::Center));
+    lines.push(Line::from("Backup files:"));
 
-    let hypr_dir = dirs::config_dir()
+    let hypr_dir: Option<PathBuf> = dirs::config_dir()
         .map(|path| path.join("hypr"));
 
     if let Some(path) = hypr_dir {
@@ -81,11 +79,59 @@ fn render_hyprland_files(frame: &mut Frame, area: Rect) {
             match std::fs::read_dir(&path) {
                 Ok(entries) => {
                     for entry in entries.flatten() {
-                        let name = entry.file_name()
+                        let name: String = entry.file_name()
                             .to_string_lossy()
                             .into_owned();
 
-                        let style = if entry.path().is_dir() {
+                        if !name.ends_with(".bak") || !entry.path().is_dir() {
+                            continue;
+                        }
+
+                        lines.push(Line::from(name));
+                    }
+                }
+                Err(e) => {
+                    lines.push(Line::from(
+                        Span::styled(
+                            format!("Error: {e}"),
+                            Style::default().fg(Color::Red),
+                        )
+                    ));
+                }
+            }
+        } else {
+            lines.push(Line::from("Hyprland directory not found"));
+        }
+    }
+
+    let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
+        .block(
+            Block::bordered()
+            .title(" Backup ")
+    );
+
+    frame.render_widget(paragraph, area);
+}
+
+fn render_hyprland_files(frame: &mut Frame, area: Rect) {
+    let mut lines: Vec<Line<'_>> = Vec::new();
+
+    let hypr_dir: Option<PathBuf> = dirs::config_dir()
+        .map(|path| path.join("hypr"));
+
+    let mut title: String = String::from(" Config not found! ");
+
+    if let Some(path) = hypr_dir {
+        if path.is_dir() {
+            title = String::from(" ".to_string() + &path.to_string_lossy() + " ");
+            match std::fs::read_dir(&path) {
+                Ok(entries) => {
+                    for entry in entries.flatten() {
+                        let name: String = entry.file_name()
+                            .to_string_lossy()
+                            .into_owned();
+
+                        let style: Style = if entry.path().is_dir() {
                             Style::default().fg(Color::Cyan)
                         } else {
                             Style::default().fg(Color::Green)
@@ -110,17 +156,17 @@ fn render_hyprland_files(frame: &mut Frame, area: Rect) {
         }
     }
 
-    let paragraph = Paragraph::new(Text::from(lines))
+    let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
             Block::bordered()
-                .title(" ~/.config/hypr/ ")
-        );
+            .title(title)
+    );
 
     frame.render_widget(paragraph, area);
 }
 
 pub fn main_page(frame: &mut Frame<'_>, area: Rect) {
-    let columns = Layout::default()
+    let columns: std::rc::Rc<[Rect]> = Layout::default()
         .direction(Direction::Horizontal)
         .constraints([
             Constraint::Percentage(55),
@@ -128,6 +174,17 @@ pub fn main_page(frame: &mut Frame<'_>, area: Rect) {
         ])
         .split(area);
 
-    render_system_status(frame, columns[0]);
+
+    let first: std::rc::Rc<[Rect]> = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Percentage(65),
+            Constraint::Percentage(35),
+        ])
+        .split(columns[0]);
+
+
+    render_system_status(frame, first[0]);
+    render_backup(frame, first[1]);
     render_hyprland_files(frame, columns[1]);
 }

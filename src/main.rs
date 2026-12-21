@@ -3,7 +3,7 @@ mod render;
 use crate::render::app::App;
 use crate::render::event::{Event, EventHandler};
 use crate::render::tui::Tui;
-use crate::render::update::update;
+use crate::render::update::{key_event, mouse_event};
 
 use color_eyre::Result;
 use ratatui::{backend::CrosstermBackend, Terminal};
@@ -26,8 +26,8 @@ fn main() -> Result<()> {
         // Handle events.
         match tui.events.next()? {
             Event::Tick => {}
-            Event::Key(key_event) => update(&mut app, key_event),
-            Event::Mouse(_) => {}
+            Event::Key(key_e) => key_event(&mut app, key_e),
+            Event::Mouse(mouse_e) => mouse_event(&mut app, mouse_e),
             Event::Resize(_, _) => {}
         };
     }
