@@ -5,8 +5,11 @@ use ratatui::{
     style::{Color, Style},
     widgets::{Block, BorderType, Paragraph, Tabs, Borders},
 };
-use crate::render::app::App;
-use crate::render::pages::home::main_page;
+use crate::render::{
+    app::App,
+    pages::home::main_page,
+    popup::render_popup,
+};
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let area = frame.area();
@@ -24,6 +27,8 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     render_tabs(frame, layout[1], app.tab);
 
     render_content(frame, layout[2], app.tab);
+
+    render_popup(app.popup, frame, layout[2]);
 }
 
 fn render_title(frame: &mut Frame, area: Rect) {

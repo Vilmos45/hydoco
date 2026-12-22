@@ -1,9 +1,12 @@
 mod render;
+mod utils;
 
-use crate::render::app::App;
-use crate::render::event::{Event, EventHandler};
-use crate::render::tui::Tui;
-use crate::render::update::{key_event, mouse_event};
+use crate::render::{
+    app::App,
+    event::{Event, EventHandler},
+    tui::Tui,
+    update::{key_event, mouse_event},
+};
 
 use color_eyre::Result;
 use ratatui::{backend::CrosstermBackend, Terminal};

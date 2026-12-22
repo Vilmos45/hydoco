@@ -178,8 +178,8 @@ pub fn main_page(frame: &mut Frame<'_>, area: Rect) {
     let first: std::rc::Rc<[Rect]> = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Percentage(65),
-            Constraint::Percentage(35),
+            Constraint::Percentage(60),
+            Constraint::Percentage(40),
         ])
         .split(columns[0]);
 

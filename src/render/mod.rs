@@ -8,6 +8,8 @@ pub mod ui;
 pub mod tui;
 /// Application updater.
 pub mod update;
+///renders popups
+pub mod popup;
 ///pages/tabs
 pub mod pages {
     ///main tab

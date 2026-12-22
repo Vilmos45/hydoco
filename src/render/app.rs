@@ -2,6 +2,7 @@
 pub struct App {
     pub should_quit: bool,
     pub tab: u8,
+    pub popup: u8,
 }
 
 impl App {
@@ -9,7 +10,7 @@ impl App {
         Self::default()
     }
 
-    pub fn tick(&self) {}//terminal tick event
+    //pub fn tick(&self) {}//terminal tick event
 
     pub fn quit(&mut self) {
         self.should_quit = true;
