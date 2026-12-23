@@ -17,12 +17,14 @@ impl App {
     }
 
     pub fn next_tab(&mut self) {
+        self.popup = 0;
         if let Some(res) = self.tab.checked_add(1) {
             self.tab = res % 6;//6 tabs
         }
     }
 
     pub fn previous_tab(&mut self) {
+        self.popup = 0;
         if let Some(res) = self.tab.checked_sub(1) {
             self.tab = res % 6;
         }

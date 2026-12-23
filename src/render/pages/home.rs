@@ -11,10 +11,6 @@ fn get_hyprland_config() -> Option<PathBuf> {
 fn render_system_status (frame: &mut Frame, area: Rect) {
     let mut lines: Vec<Line> = Vec::new();
 
-    lines.push(Line::from("Press 'Esc', 'Ctrl-C' or 'q' to quit.").alignment(Alignment::Center));
-    lines.push(Line::from("Press 'TAB' to switch between widgets.").alignment(Alignment::Center));
-
-    lines.push(Line::from(""));
     let programs: [&str; 6] = ["hyprland", "waybar", "rofi", "wofi", "hyprlock", "wallust"];
     for program in programs {
         let installed: bool = which::which(program).is_ok();
@@ -72,7 +68,7 @@ fn render_backup(frame: &mut Frame, area: Rect) {
     lines.push(Line::from("Backup files:"));
 
     let hypr_dir: Option<PathBuf> = dirs::config_dir()
-        .map(|path| path.join("hypr"));
+        .map(|path| path.join("hypr-backup/"));
 
     if let Some(path) = hypr_dir {
         if path.is_dir() {
@@ -87,7 +83,7 @@ fn render_backup(frame: &mut Frame, area: Rect) {
                             continue;
                         }
 
-                        lines.push(Line::from(name));
+                        lines.push(Line::from("     ".to_string() + &name));
                     }
                 }
                 Err(e) => {
@@ -107,7 +103,7 @@ fn render_backup(frame: &mut Frame, area: Rect) {
     let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
             Block::bordered()
-            .title(" Backup ")
+            .title(" Backups ")
     );
 
     frame.render_widget(paragraph, area);

@@ -17,7 +17,7 @@ pub enum Event {
     /// Mouse click/scroll.
     Mouse(MouseEvent),
     /// Terminal resize.
-    Resize(u16, u16),
+    Resize(), //Resize(u16, u16), volt eredetileg, úgyse használom
 }
 
 /// Terminal event handler.
@@ -57,7 +57,7 @@ impl EventHandler {
                                 }
                             }
                             CrosstermEvent::Mouse(e) => sender.send(Event::Mouse(e)),
-                            CrosstermEvent::Resize(w, h) => sender.send(Event::Resize(w, h)),
+                            CrosstermEvent::Resize(_w, _h) => sender.send(Event::Resize(/*w, h*/)),//same
                             _ => unimplemented!(),
                         }
                         .expect("failed to send terminal event")

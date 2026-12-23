@@ -8,12 +8,16 @@ use crate::render::{
     update::{key_event, mouse_event},
 };
 
+use std::env;
 use color_eyre::Result;
 use ratatui::{backend::CrosstermBackend, Terminal};
 
 fn main() -> Result<()> {
-    // Create an application.
+    let args: Vec<String> = env::args().collect();
     let mut app: App = App::new();
+    if !args.contains(&"no-welcome".to_string()) {
+         app.popup = 1;//welcome popup
+    }
 
     // Initialize the terminal user interface.
     let backend: CrosstermBackend<std::io::Stderr> = CrosstermBackend::new(std::io::stderr());
@@ -31,7 +35,7 @@ fn main() -> Result<()> {
             Event::Tick => {}
             Event::Key(key_e) => key_event(&mut app, key_e),
             Event::Mouse(mouse_e) => mouse_event(&mut app, mouse_e),
-            Event::Resize(_, _) => {}
+            Event::Resize(/*_, _*/) => {}
         };
     }
 

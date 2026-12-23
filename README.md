@@ -1,6 +1,6 @@
 # HyDoCo - Hyparland Dots Costumizer
-You can costumize your hyprland presets, configs, with this lightweight terminal app.
-**Vilmos45:** ![Hackatime Badge](https://hackatime.hackclub.com/api/v1/badge/U0B9Z81761H/repo/Vilmos45/hydoco)
+You can costumize your hyprland presets, configs, with this lightweight terminal app.\
+**Vilmos45:** ![Hackatime Badge](https://hackatime.hackclub.com/api/v1/badge/U0B9Z81761H/repo/Vilmos45/hydoco)\
 This is a TUI (terminal user interface) Hyprland Dots Costumizer, written in rust. It is based on ratatui's templates.
 
 ## Dependencies:
@@ -11,6 +11,13 @@ Download the latest available release, and you are ready to go! You may want to 
 I'm trying to make hydoco work with every possible hyprland configuration, but there's no guarantee, that it will also work with yours.
 
 ## Features:
+parameters:\
+Ex: `hydoco -- param1 param2 param3` or with cargo `cargo run -- param1 param2 param3`
+- no-welcome: does not show a welcome popup
+### Shortcuts:
+- Q, CTRL + C, ESC: exit
+- TAB , right/left arrows (or clicking the tab name): to navigatebetween tabs
+- Ctrl + S: create a backup
 
 ### Keybinds
 see\
