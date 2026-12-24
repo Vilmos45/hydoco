@@ -18,7 +18,7 @@ pub fn render_popup(popup: &u8, frame: &mut Frame, area: &Rect){
     match popup {
         0 => {return},
         1 => {
-            popup_paragraph(frame, area, Paragraph::new("Welcome to HyDoCo!\nPress 'Esc', 'Ctrl-C' or 'q' to quit.\nPress 'TAB' to switch between widgets.").alignment(Alignment::Center),45, 20);
+            popup_paragraph(frame, area, Paragraph::new("Welcome to HyDoCo!\nPress 'Esc', 'Ctrl-C' or 'q' to quit.\nPress 'TAB' to switch between widgets.").alignment(Alignment::Center),45, 25);
         },
         2 => {
             popup_paragraph(frame, area, Paragraph::new("Could not backup configuration files :("), 45, 10);

@@ -1,17 +1,51 @@
 use ratatui::{
     Frame, layout::Alignment, prelude::*, style::{Color, Style}, widgets::{Block, Paragraph},
 };
-use std::path::PathBuf;
+use std::{fs::DirEntry, path::PathBuf};
 
 fn get_hyprland_config() -> Option<PathBuf> {
     let config_dir: PathBuf = dirs::config_dir()?;
     Some(config_dir.join("hypr").join("hyprland.lua"))
 }
 
+fn list_files(lines: &mut Vec<Line>, param: fn(name: String, entry: DirEntry, lines: &mut Vec<Line>), recurse: bool, folder: String){
+    let hypr_dir: Option<PathBuf> = dirs::config_dir()
+        .map(|path| path.join(&folder));
+
+    if let Some(path) = hypr_dir {
+        if path.is_dir() {
+            match std::fs::read_dir(&path) {
+                Ok(entries) => {
+                    for entry in entries.flatten() {
+                        let name: String = entry.file_name()
+                            .to_string_lossy()
+                            .into_owned();
+                        if recurse && entry.path().is_dir(){
+                            list_files(lines, param, recurse, String::from(&folder) + &"/" + &name);
+                        }
+
+                        param(name.clone(), entry, lines);
+                    }
+                }
+                Err(e) => {
+                    lines.push(Line::from(
+                        Span::styled(
+                            format!("Error: {e}"),
+                            Style::default().fg(Color::Red),
+                        )
+                    ));
+                }
+            }
+        } else {
+            lines.push(Line::from("Hyprland directory not found"));
+        }
+    }
+}
+
 fn render_system_status (frame: &mut Frame, area: Rect) {
     let mut lines: Vec<Line> = Vec::new();
 
-    let programs: [&str; 6] = ["hyprland", "waybar", "rofi", "wofi", "hyprlock", "wallust"];
+    let programs: [&str; 7] = ["hyprland", "waybar", "rofi", "wofi", "hyprlock", "wallust", "sddm",];
     for program in programs {
         let installed: bool = which::which(program).is_ok();
 
@@ -53,6 +87,14 @@ fn render_system_status (frame: &mut Frame, area: Rect) {
             ));
         }
     }
+
+    fn lua_mng(name: String, entry: DirEntry, lines: &mut Vec<Line>){
+        if name.ends_with(".lua") && entry.path().is_file(){
+            lines.push(Line::from("     ".to_string() + &name));
+        }
+    }
+    list_files(&mut lines, lua_mng, true, String::from("hypr"));
+
     let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
             Block::bordered()
@@ -67,38 +109,12 @@ fn render_backup(frame: &mut Frame, area: Rect) {
     lines.push(Line::from("Press ctrl + 'S' to backup your config files").alignment(Alignment::Center));
     lines.push(Line::from("Backup files:"));
 
-    let hypr_dir: Option<PathBuf> = dirs::config_dir()
-        .map(|path| path.join("hypr-backup/"));
-
-    if let Some(path) = hypr_dir {
-        if path.is_dir() {
-            match std::fs::read_dir(&path) {
-                Ok(entries) => {
-                    for entry in entries.flatten() {
-                        let name: String = entry.file_name()
-                            .to_string_lossy()
-                            .into_owned();
-
-                        if !name.ends_with(".bak") || !entry.path().is_dir() {
-                            continue;
-                        }
-
-                        lines.push(Line::from("     ".to_string() + &name));
-                    }
-                }
-                Err(e) => {
-                    lines.push(Line::from(
-                        Span::styled(
-                            format!("Error: {e}"),
-                            Style::default().fg(Color::Red),
-                        )
-                    ));
-                }
-            }
-        } else {
-            lines.push(Line::from("Hyprland directory not found"));
+    fn bak_mng(name: String, entry: DirEntry, lines: &mut Vec<Line>) {
+        if name.ends_with(".bak") && entry.path().is_dir(){
+            lines.push(Line::from("     ".to_string() + &name));
         }
     }
+    list_files(&mut lines, bak_mng, false, String::from("hypr-backup"));
 
     let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
@@ -112,45 +128,27 @@ fn render_backup(frame: &mut Frame, area: Rect) {
 fn render_hyprland_files(frame: &mut Frame, area: Rect) {
     let mut lines: Vec<Line<'_>> = Vec::new();
 
-    let hypr_dir: Option<PathBuf> = dirs::config_dir()
-        .map(|path| path.join("hypr"));
-
-    let mut title: String = String::from(" Config not found! ");
-
-    if let Some(path) = hypr_dir {
-        if path.is_dir() {
-            title = String::from(" ".to_string() + &path.to_string_lossy() + " ");
-            match std::fs::read_dir(&path) {
-                Ok(entries) => {
-                    for entry in entries.flatten() {
-                        let name: String = entry.file_name()
-                            .to_string_lossy()
-                            .into_owned();
-
-                        let style: Style = if entry.path().is_dir() {
-                            Style::default().fg(Color::Cyan)
-                        } else {
-                            Style::default().fg(Color::Green)
-                        };
-
-                        lines.push(Line::from(
-                            Span::styled(name, style)
-                        ));
-                    }
-                }
-                Err(e) => {
-                    lines.push(Line::from(
-                        Span::styled(
-                            format!("Error: {e}"),
-                            Style::default().fg(Color::Red),
-                        )
-                    ));
-                }
-            }
+    fn file_mng(name: String, entry: DirEntry, lines: &mut Vec<Line>){
+        let style: Style = if entry.path().is_dir() {
+            Style::default().fg(Color::Cyan)
         } else {
-            lines.push(Line::from("Hyprland directory not found"));
-        }
+            Style::default().fg(Color::Green)
+        };
+
+        lines.push(Line::from(
+            Span::styled(name, style)
+        ));
     }
+    list_files(&mut lines, file_mng, true, String::from("hypr"));
+
+    let title: String = {
+        if let Some(path) = dirs::config_dir().map(|path| path.join("hypr")) {
+            path.to_string_lossy().into_owned()
+        }else{
+            String::from(" Config not found! ")
+        }
+    };
+
 
     let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
