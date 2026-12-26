@@ -7,7 +7,10 @@ use ratatui::{
 };
 use crate::render::{
     app::App,
-    pages::home::main_page,
+    pages::{
+        home::main_page,
+        keybinds::keybinds_page,
+    },
     popup::render_popup,
 };
 
@@ -26,7 +29,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     render_title(frame, layout[0]);
     render_tabs(frame, layout[1], app.tab);
 
-    render_content(frame, layout[2], app.tab);
+    render_content(frame, layout[2], &app);
 
     render_popup(&app.popup, frame, &layout[2]);
 }
@@ -45,7 +48,7 @@ fn render_title(frame: &mut Frame, area: Rect) {
 fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
     let tabs: Tabs<'_> = Tabs::new(vec![
         "Main",
-        "Appearance",
+        "Keybinds",
         "Animations",
         "Windows",
         "Input",
@@ -66,23 +69,16 @@ fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
 }
 
 /// Render the tab content.
-pub fn render_content(frame: &mut Frame, area: Rect, tab: u8) {
-    match tab {
-        0 => main_page(frame, area),
-        1 => appearance_page(frame, area),
+pub fn render_content(frame: &mut Frame, area: Rect, app: &App) {
+    match app.tab {
+        0 => main_page(frame, &area, &app.conf_files),
+        1 => keybinds_page(frame, &area, &app.keybinds),
         2 => animations_page(frame, area),
         3 => windows_page(frame, area),
         4 => input_page(frame, area),
         5 => laptop_page(frame, area),
         _ => unreachable!(),
     };
-}
-
-pub fn appearance_page(frame: &mut Frame<'_>, area: Rect) {
-    let paragraph: Paragraph<'_> = Paragraph::new("Appearance settings go here.")
-        .alignment(Alignment::Center)
-        .block(Block::bordered());
-    frame.render_widget(paragraph, area);
 }
 
 pub fn animations_page(frame: &mut Frame<'_>, area: Rect) {

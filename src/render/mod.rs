@@ -14,4 +14,5 @@ pub mod popup;
 pub mod pages {
     ///main tab
     pub mod home;
+    pub mod keybinds;
 }

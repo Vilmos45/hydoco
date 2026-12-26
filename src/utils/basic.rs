@@ -1,8 +1,25 @@
-use std::fs;
-use std::io;
-use std::path::Path;
+use std::{
+    fs,
+    io,
+    path::{Path, PathBuf},
+};
+
 use chrono::Local;
 
+pub fn get_conf_dir() -> PathBuf{
+    match dirs::config_dir() {
+        Some(t) =>{
+            t
+        }
+        None => {
+            panic!("Failed to get config files!")
+        }
+    }
+}
+
+pub fn get_hypr_dir() -> PathBuf {
+    get_conf_dir().join("hypr")
+}
 
 fn copy_dir_recursive(src: &Path, dst: &Path) -> io::Result<()> {
     fs::create_dir_all(dst)?;
@@ -32,4 +49,33 @@ pub fn backup() -> io::Result<()> {
     copy_dir_recursive(&source, &backup)?;
 
     Ok(())
+}
+
+pub fn get_configs(dir: &Path) -> Vec<PathBuf> {
+    match find_configs(dir){
+        Ok(t) => {t},
+        Err(e) => {
+            eprintln!("Failed to get config files: {e}");
+            Vec::new()
+        }
+    }
+}
+
+fn find_configs(dir: &Path) -> io::Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        let file_type = entry.file_type()?;
+
+        if file_type.is_dir() {
+            files.extend(find_configs(&path)?);
+        } else if file_type.is_file() && path.extension().is_some_and(|ext| ext == "lua")
+        {
+            files.push(path);
+        }
+    }
+
+    Ok(files)
 }

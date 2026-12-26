@@ -42,7 +42,7 @@ fn list_files(lines: &mut Vec<Line>, param: fn(name: String, entry: DirEntry, li
     }
 }
 
-fn render_system_status (frame: &mut Frame, area: Rect) {
+fn render_system_status(frame: &mut Frame, area: Rect, confs: &Vec<PathBuf>) {
     let mut lines: Vec<Line> = Vec::new();
 
     let programs: [&str; 7] = ["hyprland", "waybar", "rofi", "wofi", "hyprlock", "wallust", "sddm",];
@@ -87,13 +87,11 @@ fn render_system_status (frame: &mut Frame, area: Rect) {
             ));
         }
     }
-
-    fn lua_mng(name: String, entry: DirEntry, lines: &mut Vec<Line>){
-        if name.ends_with(".lua") && entry.path().is_file(){
-            lines.push(Line::from("     ".to_string() + &name));
-        }
-    }
-    list_files(&mut lines, lua_mng, true, String::from("hypr"));
+    lines.extend(
+        confs.iter().map(|conf| {
+            Line::from("   ".to_string() + conf.clone().file_name().unwrap().to_str().unwrap())//this looks awful
+        })
+    );
 
     let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
@@ -159,26 +157,26 @@ fn render_hyprland_files(frame: &mut Frame, area: Rect) {
     frame.render_widget(paragraph, area);
 }
 
-pub fn main_page(frame: &mut Frame<'_>, area: Rect) {
+pub fn main_page(frame: &mut Frame<'_>, area: &Rect, confs: &Vec<PathBuf>) {
     let columns: std::rc::Rc<[Rect]> = Layout::default()
         .direction(Direction::Horizontal)
         .constraints([
             Constraint::Percentage(55),
             Constraint::Percentage(45),
         ])
-        .split(area);
+        .split(*area);
 
 
     let first: std::rc::Rc<[Rect]> = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Percentage(60),
-            Constraint::Percentage(40),
+            Constraint::Percentage(67),
+            Constraint::Percentage(33),
         ])
         .split(columns[0]);
 
 
-    render_system_status(frame, first[0]);
+    render_system_status(frame, first[0], confs);
     render_backup(frame, first[1]);
     render_hyprland_files(frame, columns[1]);
 }
