@@ -1,7 +1,5 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind, MouseButton};
-
 use crate::render::app::App;
-
 use crate::utils::basic::backup;
 
 pub fn key_event(app: &mut App, key_e: KeyEvent) {
@@ -14,14 +12,53 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
             if backup().is_err(){
                 app.popup = 2;
             }
-        }
-        _ => {}
+        },
+        KeyCode::Down | KeyCode::Char('k') => {
+            match app.tab {
+                0 => {
+                    match app.selected_block {
+                        0 => app.scroll_main_tab.files_scroll.scroll_down(),
+                        1 => app.scroll_main_tab.status_scroll.scroll_down(),
+                        _ => app.scroll_main_tab.backup_scroll.scroll_down(),
+                    }
+                }
+                1 => app.scroll_keybinds_tab.scroll_down(),
+                _ => {}
+            }
+        },
+        KeyCode::Up | KeyCode::Char('j') => {
+            match app.tab {
+                0 => {
+                    match app.selected_block {
+                        0 => app.scroll_main_tab.files_scroll.scroll_up(),
+                        1 => app.scroll_main_tab.status_scroll.scroll_up(),
+                        _ => app.scroll_main_tab.backup_scroll.scroll_up(),
+                    }
+                }
+                1 => app.scroll_keybinds_tab.scroll_up(),
+                _ => {}
+            }
+        },
+        _ => (),
     };
 }
 
 pub fn mouse_event(app: &mut App, mouse: MouseEvent){
         match mouse.kind {
-        MouseEventKind::Moved => (),
+        MouseEventKind::Moved => {
+            match app.tab {
+                0 => {
+                    if mouse.column > 60 {
+                        app.selected_block = 0;
+                    }else if mouse.row < 65 {
+                        app.selected_block = 1;
+                    }else{
+                        app.selected_block = 2;
+                    }
+                }
+                _ => {}
+            }
+        },
         MouseEventKind::Down(MouseButton::Left) => {
             app.popup = 0;
             if mouse.row == 1 {
@@ -33,6 +70,33 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
                     x if x < 50 => 4,
                     _ => 5,
                 };
+            }
+        },
+        MouseEventKind::ScrollDown => {
+            match app.tab {
+                0 => {
+                    match app.selected_block {
+                        0 => app.scroll_main_tab.files_scroll.scroll_down(),
+                        1 => app.scroll_main_tab.status_scroll.scroll_down(),
+                        _ => app.scroll_main_tab.backup_scroll.scroll_down(),
+                    }
+                }
+                1 => app.scroll_keybinds_tab.scroll_down(),
+                _ => {}
+            }
+        }
+
+        MouseEventKind::ScrollUp => {
+            match app.tab {
+                0 => {
+                    match app.selected_block {
+                        0 => app.scroll_main_tab.files_scroll.scroll_up(),
+                        1 => app.scroll_main_tab.status_scroll.scroll_up(),
+                        _ => app.scroll_main_tab.backup_scroll.scroll_up(),
+                    }
+                }
+                1 => app.scroll_keybinds_tab.scroll_up(),
+                _ => {}
             }
         }
         _ => (),

@@ -1,6 +1,16 @@
 use std::path::PathBuf;
 
-use crate::{render::pages::keybinds::get_keybinds, utils::basic::{get_configs, get_hypr_dir}};
+use crate::{
+    render::pages::{
+        keybinds::get_keybinds,
+        scroll::ScrollState,
+    },
+    utils::basic::{
+        get_configs,
+        get_hypr_dir
+    }};
+
+
 
 #[derive(Debug, Clone)]
 pub struct Keybind {
@@ -10,14 +20,24 @@ pub struct Keybind {
     pub line_number: usize,
 }
 
+#[derive(Debug, Default)]
+pub struct MainTabScroll {
+    pub status_scroll: ScrollState,
+    pub backup_scroll: ScrollState,
+    pub files_scroll: ScrollState,
+}
+
 
 #[derive(Debug, Default)]
 pub struct App {
     pub should_quit: bool,
     pub tab: u8,
     pub popup: u8,
+    pub selected_block: u8,
     pub conf_files: Vec<PathBuf>,
     pub keybinds: Vec<Keybind>,
+    pub scroll_main_tab: MainTabScroll,
+    pub scroll_keybinds_tab: ScrollState,
 }
 
 impl App {
@@ -29,8 +49,11 @@ impl App {
             should_quit: false,
             tab: 0,
             popup: 0,
+            selected_block: 0,
             conf_files,
             keybinds,
+            scroll_main_tab: MainTabScroll {status_scroll: ScrollState::new(), backup_scroll: ScrollState::new(), files_scroll: ScrollState::new()},
+            scroll_keybinds_tab: ScrollState::new(),
         }
     }
 

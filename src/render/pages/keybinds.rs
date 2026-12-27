@@ -1,16 +1,14 @@
 use ratatui::{
     Frame,
-    layout::Alignment,
-    prelude::*,
+    layout::{Alignment, Rect},
     style::{Color, Style},
-    widgets::{Block, Paragraph, Borders},
+    widgets::{Block, Paragraph, Borders, Scrollbar, ScrollbarOrientation},
+    text::{Line, Span},
 };
-
 use std::{
     fs, io, path::{Path, PathBuf},
 };
-
-use crate::render::app::Keybind;
+use crate::render::app::{App, Keybind};
 use full_moon::{
     ast::{
         Ast,
@@ -24,6 +22,7 @@ use full_moon::{
     visitors::Visitor,
     node::Node,
 };
+use color_eyre::Result;
 
 #[derive(Debug)]
 pub struct ParsedBind {
@@ -137,12 +136,11 @@ pub fn get_keybinds(confs: &Vec<PathBuf>) -> Vec<Keybind> {
     binds
 }
 
-pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, binds: &[Keybind]) {
+pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
     let mut lines: Vec<Line> = Vec::new();
-    lines.push(Line::from("If you are not sure about which key is which, use the wev command in a terminal").alignment(Alignment::Center));
-    lines.push(Line::from(format!("{} keybinds found:", binds.len())).alignment(Alignment::Left));
+    lines.push(Line::from("If you are not sure about which key is which, use the 'wev' command in a terminal").alignment(Alignment::Center));
     lines.extend(
-        binds.iter().map(|bind| {
+        app.keybinds.iter().map(|bind| {
             Line::from(vec![
                 Span::styled(
                     format!("   {} ", bind.key),
@@ -162,9 +160,32 @@ pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, binds: &[Keybind]) {
             ])
         })
     );
+    let llen: usize = lines.len();
 
-    let paragraph = Paragraph::new(lines)
-        .block(Block::default().borders(Borders::ALL));
+    let paragraph: Paragraph<'_> = Paragraph::new(lines)
+        .block(Block::default().borders(Borders::ALL)
+        .title(format!(" {} keybinds found ", app.keybinds.len())))
+        .scroll((
+            app.scroll_keybinds_tab.position as u16,
+            0,
+        ));
 
     frame.render_widget(paragraph, *area);
+
+    let viewport_length: usize = area.height.saturating_sub(2) as usize;
+
+    app.scroll_keybinds_tab.update(
+        llen,
+        viewport_length,
+    );
+
+    let scrollbar: Scrollbar<'_> = Scrollbar::new(ScrollbarOrientation::VerticalRight);
+
+    let mut scrollbar_state: ratatui::widgets::ScrollbarState = app.scroll_keybinds_tab.scrollbar_state();
+
+    frame.render_stateful_widget(
+        scrollbar,
+        *area,
+        &mut scrollbar_state,
+    );
 }

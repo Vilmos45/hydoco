@@ -29,7 +29,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     render_title(frame, layout[0]);
     render_tabs(frame, layout[1], app.tab);
 
-    render_content(frame, layout[2], &app);
+    render_content(frame, layout[2], app);
 
     render_popup(&app.popup, frame, &layout[2]);
 }
@@ -69,10 +69,10 @@ fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
 }
 
 /// Render the tab content.
-pub fn render_content(frame: &mut Frame, area: Rect, app: &App) {
+pub fn render_content(frame: &mut Frame, area: Rect, app: &mut App) {
     match app.tab {
         0 => main_page(frame, &area, &app.conf_files),
-        1 => keybinds_page(frame, &area, &app.keybinds),
+        1 => keybinds_page(frame, &area, app),
         2 => animations_page(frame, area),
         3 => windows_page(frame, area),
         4 => input_page(frame, area),

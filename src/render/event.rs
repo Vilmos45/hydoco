@@ -36,14 +36,14 @@ pub struct EventHandler {
 impl EventHandler {
     /// Constructs a new instance of [`EventHandler`].
     pub fn new(tick_rate: u64) -> Self {
-        let tick_rate = Duration::from_millis(tick_rate);
+        let tick_rate: Duration = Duration::from_millis(tick_rate);
         let (sender, receiver) = mpsc::channel();
-        let handler = {
-            let sender = sender.clone();
+        let handler: thread::JoinHandle<()> = {
+            let sender: mpsc::Sender<Event> = sender.clone();
             thread::spawn(move || {
-                let mut last_tick = Instant::now();
+                let mut last_tick: Instant = Instant::now();
                 loop {
-                    let timeout = tick_rate
+                    let timeout: Duration = tick_rate
                         .checked_sub(last_tick.elapsed())
                         .unwrap_or(tick_rate);
 

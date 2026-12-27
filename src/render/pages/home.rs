@@ -1,5 +1,5 @@
 use ratatui::{
-    Frame, layout::Alignment, prelude::*, style::{Color, Style}, widgets::{Block, Paragraph},
+    Frame, layout::Alignment, prelude::*, style::{Color, Style}, widgets::{Block, Paragraph, Scrollbar, ScrollbarOrientation},
 };
 use std::{fs::DirEntry, path::PathBuf};
 
@@ -98,6 +98,7 @@ fn render_system_status(frame: &mut Frame, area: Rect, confs: &Vec<PathBuf>) {
         })
     );
 
+    let llen: usize = lines.len();
     let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
             Block::bordered()
@@ -105,6 +106,25 @@ fn render_system_status(frame: &mut Frame, area: Rect, confs: &Vec<PathBuf>) {
         );
 
     frame.render_widget(paragraph, area);
+
+    let viewport_length: usize = area.height.saturating_sub(2) as usize;
+
+    /*if viewport_length > frame.area().height.into() as usize {
+            app.scroll_keybinds_tab.update(
+            llen,
+            viewport_length,
+        );
+
+        let scrollbar: Scrollbar<'_> = Scrollbar::new(ScrollbarOrientation::VerticalRight);
+
+        let mut scrollbar_state: ratatui::widgets::ScrollbarState = app.scroll_keybinds_tab.scrollbar_state();
+
+        frame.render_stateful_widget(
+            scrollbar,
+            area,
+            &mut scrollbar_state,
+        );
+    }*/
 }
 
 fn render_backup(frame: &mut Frame, area: Rect) {
