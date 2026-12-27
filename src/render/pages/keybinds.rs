@@ -39,7 +39,7 @@ struct BindVisitor {
 
 impl Visitor for BindVisitor {
     fn visit_function_call(&mut self, call: &FunctionCall) {
-        if call.prefix().to_string().trim() != "hl.bind" {
+        if call.prefix().to_string().trim() != "hl.bind" && call.prefix().to_string().trim() != "bind" {
             return;
         }
         let Some(Suffix::Call(Call::AnonymousCall(args))) = call.suffixes().next() else {
@@ -50,11 +50,32 @@ impl Visitor for BindVisitor {
         };
         let mut args: Iter<'_, Expression> = arguments.iter();
 
-        let Some(key) = args.next() else {
+        let Some(first) = args.next() else {
             return;
         };
-        let Some(callback) = args.next() else {
+
+        let Some(second) = args.next() else {
             return;
+        };
+
+        let (key, callback) = if first.to_string().contains("CTRL")
+            || first.to_string().contains("ALT")
+            || first.to_string().contains("SHIFT")
+            || first.to_string().contains("SUPER")
+        {
+            let Some(third) = args.next() else {
+                return;
+            };
+
+            (
+                format!("{} {}", first, second),
+                third.to_string(),
+            )
+        } else {
+            (
+                first.to_string(),
+                second.to_string(),
+            )
         };
 
         let line_number: usize = call.start_position().expect("Could not get lua line number :(").line();
@@ -130,7 +151,7 @@ pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, binds: &[Keybind]) {
                 Span::raw(format!("→ {}", bind.callback)),
                 Span::styled(
                     format!(
-                        "[{}:{}]",
+                        " [{}:{}]",
                         bind.file.file_name()
                             .unwrap_or_default()
                             .to_string_lossy(),

@@ -77,6 +77,11 @@ fn render_system_status(frame: &mut Frame, area: Rect, confs: &Vec<PathBuf>) {
                     config.display().to_string(),
                     Style::default().fg(Color::Green),
                 ),
+                if confs.len() > 0{
+                    Span::raw(format!(" ({} other config files found)", confs.len() - 1))
+                }else{
+                    Span::raw(" (no other config found)")
+                },
             ]));
         } else {
             lines.push(Line::from(
