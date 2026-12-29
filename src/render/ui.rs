@@ -71,7 +71,7 @@ fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
 /// Render the tab content.
 pub fn render_content(frame: &mut Frame, area: Rect, app: &mut App) {
     match app.tab {
-        0 => main_page(frame, &area, &app.conf_files),
+        0 => main_page(frame, &area, app),
         1 => keybinds_page(frame, &area, app),
         2 => animations_page(frame, area),
         3 => windows_page(frame, area),

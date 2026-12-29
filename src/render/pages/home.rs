@@ -1,7 +1,8 @@
 use ratatui::{
-    Frame, layout::Alignment, prelude::*, style::{Color, Style}, widgets::{Block, Paragraph, Scrollbar, ScrollbarOrientation},
+    Frame, layout::Alignment, prelude::*, style::{Color, Style}, widgets::{Block, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState},
 };
 use std::{fs::DirEntry, path::PathBuf};
+use crate::render::app::App;
 
 fn get_hyprland_config() -> Option<PathBuf> {
     let config_dir: PathBuf = dirs::config_dir()?;
@@ -42,7 +43,7 @@ fn list_files(lines: &mut Vec<Line>, param: fn(name: String, entry: DirEntry, li
     }
 }
 
-fn render_system_status(frame: &mut Frame, area: Rect, confs: &Vec<PathBuf>) {
+fn render_system_status(frame: &mut Frame, area: Rect, app: &mut App) {
     let mut lines: Vec<Line> = Vec::new();
 
     let programs: [&str; 7] = ["hyprland", "waybar", "rofi", "wofi", "hyprlock", "wallust", "sddm",];
@@ -77,8 +78,8 @@ fn render_system_status(frame: &mut Frame, area: Rect, confs: &Vec<PathBuf>) {
                     config.display().to_string(),
                     Style::default().fg(Color::Green),
                 ),
-                if confs.len() > 0{
-                    Span::raw(format!(" ({} other config files found)", confs.len() - 1))
+                if app.conf_files.len() > 0{
+                    Span::raw(format!(" ({} other config files found)", app.conf_files.len() - 1))
                 }else{
                     Span::raw(" (no other config found)")
                 },
@@ -93,41 +94,49 @@ fn render_system_status(frame: &mut Frame, area: Rect, confs: &Vec<PathBuf>) {
         }
     }
     lines.extend(
-        confs.iter().map(|conf| {
+        app.conf_files.iter().map(|conf| {
             Line::from("   ".to_string() + conf.clone().file_name().unwrap().to_str().unwrap())//this looks awful
         })
     );
 
-    let llen: usize = lines.len();
-    let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
+    let content_length: usize = lines.len();
+    let viewport_length: usize = area.height.saturating_sub(2) as usize;
+
+    let paragraph = Paragraph::new(Text::from(lines))
         .block(
             Block::bordered()
-            .title(" System status ")
-        );
+                .title(" System status ")
+        )
+        .scroll((
+            if content_length > viewport_length {
+                app.scroll_main_tab.status_scroll.position as u16
+            } else {
+                0
+            },
+            0,
+        ));
 
     frame.render_widget(paragraph, area);
 
-    let viewport_length: usize = area.height.saturating_sub(2) as usize;
-
-    /*if viewport_length > frame.area().height.into() as usize {
-            app.scroll_keybinds_tab.update(
-            llen,
+    if content_length > viewport_length {
+        app.scroll_main_tab.status_scroll.update(
+            content_length,
             viewport_length,
         );
 
         let scrollbar: Scrollbar<'_> = Scrollbar::new(ScrollbarOrientation::VerticalRight);
 
-        let mut scrollbar_state: ratatui::widgets::ScrollbarState = app.scroll_keybinds_tab.scrollbar_state();
+        let mut scrollbar_state: ScrollbarState = app.scroll_main_tab.status_scroll.scrollbar_state();
 
         frame.render_stateful_widget(
             scrollbar,
             area,
             &mut scrollbar_state,
         );
-    }*/
+    }
 }
 
-fn render_backup(frame: &mut Frame, area: Rect) {
+fn render_backup(frame: &mut Frame, area: Rect, app: &mut App) {
     let mut lines: Vec<Line<'_>> = Vec::new();
     lines.push(Line::from("Press ctrl + 'S' to backup your config files").alignment(Alignment::Center));
     lines.push(Line::from("Backup files:"));
@@ -139,16 +148,35 @@ fn render_backup(frame: &mut Frame, area: Rect) {
     }
     list_files(&mut lines, bak_mng, false, String::from("hypr-backup"));
 
-    let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
+    let content_length: usize = lines.len();
+    let viewport_length: usize = area.height.saturating_sub(2) as usize;
+
+    let paragraph = Paragraph::new(Text::from(lines))
         .block(
-            Block::bordered()
-            .title(" Backups ")
-    );
+            Block::bordered().title(" Backups ")
+        )
+        .scroll((
+            if content_length > viewport_length {
+                app.scroll_main_tab.backup_scroll.position as u16
+            } else {
+                0
+            },
+            0,
+        ));
 
     frame.render_widget(paragraph, area);
+
+    if content_length > viewport_length {
+        app.scroll_main_tab.backup_scroll.update(content_length, viewport_length);
+
+        let scrollbar: Scrollbar<'_> = Scrollbar::new(ScrollbarOrientation::VerticalRight);
+        let mut scrollbar_state: ScrollbarState = app.scroll_main_tab.backup_scroll .scrollbar_state();
+
+        frame.render_stateful_widget(scrollbar, area, &mut scrollbar_state);
+    }
 }
 
-fn render_hyprland_files(frame: &mut Frame, area: Rect) {
+fn render_hyprland_files(frame: &mut Frame, area: Rect, app: &mut App) {
     let mut lines: Vec<Line<'_>> = Vec::new();
 
     fn file_mng(name: String, entry: DirEntry, lines: &mut Vec<Line>){
@@ -172,17 +200,33 @@ fn render_hyprland_files(frame: &mut Frame, area: Rect) {
         }
     };
 
+    let content_length: usize = lines.len();
+    let viewport_length: usize = area.height.saturating_sub(2) as usize;
 
-    let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
-        .block(
-            Block::bordered()
-            .title(title)
-    );
+    let paragraph = Paragraph::new(Text::from(lines))
+        .block(Block::bordered().title(title))
+        .scroll((
+            if content_length > viewport_length {
+                app.scroll_main_tab.files_scroll.position as u16
+            } else {
+                0
+            },
+            0,
+        ));
 
     frame.render_widget(paragraph, area);
+
+    if content_length > viewport_length {
+        app.scroll_main_tab.files_scroll.update(content_length, viewport_length);
+
+        let scrollbar: Scrollbar<'_> = Scrollbar::new(ScrollbarOrientation::VerticalRight);
+        let mut scrollbar_state: ScrollbarState = app.scroll_main_tab.files_scroll.scrollbar_state();
+
+        frame.render_stateful_widget(scrollbar, area, &mut scrollbar_state);
+    }
 }
 
-pub fn main_page(frame: &mut Frame<'_>, area: &Rect, confs: &Vec<PathBuf>) {
+pub fn main_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
     let columns: std::rc::Rc<[Rect]> = Layout::default()
         .direction(Direction::Horizontal)
         .constraints([
@@ -201,7 +245,7 @@ pub fn main_page(frame: &mut Frame<'_>, area: &Rect, confs: &Vec<PathBuf>) {
         .split(columns[0]);
 
 
-    render_system_status(frame, first[0], confs);
-    render_backup(frame, first[1]);
-    render_hyprland_files(frame, columns[1]);
+    render_system_status(frame, first[0], app);
+    render_backup(frame, first[1], app);
+    render_hyprland_files(frame, columns[1], app);
 }
