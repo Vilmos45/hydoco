@@ -13,6 +13,7 @@ use crate::render::{
     },
     popup::render_popup,
 };
+use crate::utils::basic::calculate_tab_areas;
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let area = frame.area();
@@ -27,7 +28,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         .split(area);
 
     render_title(frame, layout[0]);
-    render_tabs(frame, layout[1], app.tab);
+    render_tabs(frame, layout[1], app);
 
     render_content(frame, layout[2], app);
 
@@ -45,7 +46,8 @@ fn render_title(frame: &mut Frame, area: Rect) {
     frame.render_widget(block, area);
 }
 
-fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
+fn render_tabs(frame: &mut Frame, area: Rect, app: &mut App) {
+    app.header = calculate_tab_areas(area);
     let tabs: Tabs<'_> = Tabs::new(vec![
         "Main",
         "Keybinds",
@@ -54,7 +56,7 @@ fn render_tabs(frame: &mut Frame, area: Rect, tab: u8) {
         "Input",
         "Laptop",
     ])
-    .select(tab as usize)
+    .select(app.tab as usize)
     .style(Style::default().fg(Color::White))
     .highlight_style(
         Style::default()

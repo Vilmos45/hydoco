@@ -1,4 +1,7 @@
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind, MouseButton};
+use ratatui::{
+    crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind, MouseButton},
+    prelude::{Rect, Position},
+};
 use crate::render::app::App;
 use crate::utils::basic::backup;
 
@@ -17,12 +20,12 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
             match app.tab {
                 0 => {
                     match app.selected_block {
-                        0 => app.scroll_main_tab.files_scroll.scroll_down(),
-                        1 => app.scroll_main_tab.status_scroll.scroll_down(),
-                        _ => app.scroll_main_tab.backup_scroll.scroll_down(),
+                        0 => app.main_tab.files.scroll.scroll_down(),
+                        1 => app.main_tab.status.scroll.scroll_down(),
+                        _ => app.main_tab.backup.scroll.scroll_down(),
                     }
                 }
-                1 => app.scroll_keybinds_tab.scroll_down(),
+                1 => app.keybinds_tab.scroll.scroll_down(),
                 _ => {}
             }
         },
@@ -30,12 +33,12 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
             match app.tab {
                 0 => {
                     match app.selected_block {
-                        0 => app.scroll_main_tab.files_scroll.scroll_up(),
-                        1 => app.scroll_main_tab.status_scroll.scroll_up(),
-                        _ => app.scroll_main_tab.backup_scroll.scroll_up(),
+                        0 => app.main_tab.files.scroll.scroll_up(),
+                        1 => app.main_tab.status.scroll.scroll_up(),
+                        _ => app.main_tab.backup.scroll.scroll_up(),
                     }
                 }
-                1 => app.scroll_keybinds_tab.scroll_up(),
+                1 => app.keybinds_tab.scroll.scroll_up(),
                 _ => {}
             }
         },
@@ -46,42 +49,43 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
 pub fn mouse_event(app: &mut App, mouse: MouseEvent){
         match mouse.kind {
         MouseEventKind::Moved => {
+            let pos: Position = (mouse.column, mouse.row).into();
             match app.tab {
                 0 => {
-                    if mouse.column > 60 {
-                        app.selected_block = 0;
-                    }else if mouse.row < 65 {
-                        app.selected_block = 1;
-                    }else{
-                        app.selected_block = 2;
-                    }
+                    app.selected_block = if app.main_tab.files.rect.contains(pos) {
+                        0
+                    } else if app.main_tab.status.rect.contains(pos) {
+                        1
+                    } else if app.main_tab.backup.rect.contains(pos) {
+                        2
+                    } else {
+                        255
+                    };
                 }
                 _ => {}
             }
         },
         MouseEventKind::Down(MouseButton::Left) => {
             app.popup = 0;
-            if mouse.row == 1 {
-                app.tab = match mouse.column{//not the best solution, works currently
-                    x if x < 7 => 0,
-                    x if x < 19 => 1,
-                    x if x < 32 => 2,
-                    x if x < 43 => 3,
-                    x if x < 50 => 4,
-                    _ => 5,
-                };
+
+            if mouse.row == app.header.first().map_or(0, |r: &Rect| r.y) {
+                if let Some(index) = app.header.iter().position(|rect: &Rect| {
+                    rect.contains((mouse.column, mouse.row).into())
+                }) {
+                    app.tab = index as u8;
+                }
             }
         },
         MouseEventKind::ScrollDown => {
             match app.tab {
                 0 => {
                     match app.selected_block {
-                        0 => app.scroll_main_tab.files_scroll.scroll_down(),
-                        1 => app.scroll_main_tab.status_scroll.scroll_down(),
-                        _ => app.scroll_main_tab.backup_scroll.scroll_down(),
+                        0 => app.main_tab.files.scroll.scroll_down(),
+                        1 => app.main_tab.status.scroll.scroll_down(),
+                        _ => app.main_tab.backup.scroll.scroll_down(),
                     }
                 }
-                1 => app.scroll_keybinds_tab.scroll_down(),
+                1 => app.keybinds_tab.scroll.scroll_down(),
                 _ => {}
             }
         }
@@ -90,12 +94,12 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
             match app.tab {
                 0 => {
                     match app.selected_block {
-                        0 => app.scroll_main_tab.files_scroll.scroll_up(),
-                        1 => app.scroll_main_tab.status_scroll.scroll_up(),
-                        _ => app.scroll_main_tab.backup_scroll.scroll_up(),
+                        0 => app.main_tab.files.scroll.scroll_up(),
+                        1 => app.main_tab.status.scroll.scroll_up(),
+                        _ => app.main_tab.backup.scroll.scroll_up(),
                     }
                 }
-                1 => app.scroll_keybinds_tab.scroll_up(),
+                1 => app.keybinds_tab.scroll.scroll_up(),
                 _ => {}
             }
         }

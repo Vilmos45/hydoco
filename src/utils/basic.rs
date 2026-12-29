@@ -1,10 +1,40 @@
 use std::{
     fs,
+    fs::{DirEntry, FileType},
     io,
     path::{Path, PathBuf},
 };
 
 use chrono::Local;
+use ratatui::layout::Rect;
+
+pub fn calculate_tab_areas(area: Rect) -> Vec<Rect> {
+    const NAMES: [&str; 6] = [
+        "Main",
+        "Keybinds",
+        "Animations",
+        "Windows",
+        "Input",
+        "Laptop",
+    ];
+
+    let mut x: u16 = area.x;
+
+    NAMES.iter().map(|name: &&str| {
+        let width: u16 = name.len() as u16 + 2;
+
+        let rect: Rect = Rect::new(
+            x,
+            area.y,
+            width,
+            area.height,
+        );
+
+        x += width + 1;
+
+        rect
+    }).collect()
+}
 
 pub fn get_conf_dir() -> PathBuf{
     match dirs::config_dir() {
@@ -25,9 +55,9 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> io::Result<()> {
     fs::create_dir_all(dst)?;
 
     for entry in fs::read_dir(src)? {
-        let entry = entry?;
-        let src_path = entry.path();
-        let dst_path = dst.join(entry.file_name());
+        let entry: DirEntry = entry?;
+        let src_path: PathBuf = entry.path();
+        let dst_path: PathBuf = dst.join(entry.file_name());
 
         if src_path.is_dir() {
             copy_dir_recursive(&src_path, &dst_path)?;
@@ -40,12 +70,9 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> io::Result<()> {
 }
 
 pub fn backup() -> io::Result<()> {
-    let config_dir = dirs::config_dir()
-        .ok_or(std::io::ErrorKind::NotFound)?;
-
-    let source = config_dir.join("hypr");
-    let backup = config_dir.join("hypr-backup/".to_string() + &Local::now().format("%Y-%m-%d").to_string() + ".bak");
-
+    let config_dir: PathBuf = dirs::config_dir().ok_or(std::io::ErrorKind::NotFound)?;
+    let source: PathBuf = config_dir.join("hypr");
+    let backup: PathBuf = config_dir.join("hypr-backup/".to_string() + &Local::now().format("%Y-%m-%d").to_string() + ".bak");
     copy_dir_recursive(&source, &backup)?;
 
     Ok(())
@@ -62,12 +89,12 @@ pub fn get_configs(dir: &Path) -> Vec<PathBuf> {
 }
 
 fn find_configs(dir: &Path) -> io::Result<Vec<PathBuf>> {
-    let mut files = Vec::new();
+    let mut files: Vec<PathBuf> = Vec::new();
 
     for entry in fs::read_dir(dir)? {
-        let entry = entry?;
-        let path = entry.path();
-        let file_type = entry.file_type()?;
+        let entry: DirEntry = entry?;
+        let path: PathBuf = entry.path();
+        let file_type: FileType = entry.file_type()?;
 
         if file_type.is_dir() {
             files.extend(find_configs(&path)?);

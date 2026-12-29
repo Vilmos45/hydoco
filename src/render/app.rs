@@ -1,59 +1,44 @@
 use std::path::PathBuf;
+use ratatui::layout::Rect;
 
-use crate::{
-    render::pages::{
-        keybinds::get_keybinds,
-        scroll::ScrollState,
-    },
-    utils::basic::{
+use crate::utils::{
+    basic::{
         get_configs,
         get_hypr_dir
-    }};
-
-
-
-#[derive(Debug, Clone)]
-pub struct Keybind {
-    pub key: String,
-    pub callback: String,
-    pub file: PathBuf,
-    pub line_number: usize,
-}
-
-#[derive(Debug, Default)]
-pub struct MainTabScroll {
-    pub status_scroll: ScrollState,
-    pub backup_scroll: ScrollState,
-    pub files_scroll: ScrollState,
-}
+    },
+    types::*,
+    lua::read_keybinds::get_keybinds,
+};
 
 
 #[derive(Debug, Default)]
 pub struct App {
     pub should_quit: bool,
     pub tab: u8,
+    pub header:Vec<Rect>,
     pub popup: u8,
     pub selected_block: u8,
     pub conf_files: Vec<PathBuf>,
     pub keybinds: Vec<Keybind>,
-    pub scroll_main_tab: MainTabScroll,
-    pub scroll_keybinds_tab: ScrollState,
+    pub main_tab: MainTab,
+    pub keybinds_tab: Tab,
 }
 
 impl App {
     pub fn new() -> Self {
         let conf_files: Vec<PathBuf> = get_configs(&get_hypr_dir());
-        let keybinds = get_keybinds(&conf_files);
+        let keybinds: Vec<Keybind> = get_keybinds(&conf_files);
 
         Self {
             should_quit: false,
             tab: 0,
+            header: Vec::new(),
             popup: 0,
             selected_block: 0,
             conf_files,
             keybinds,
-            scroll_main_tab: MainTabScroll {status_scroll: ScrollState::new(), backup_scroll: ScrollState::new(), files_scroll: ScrollState::new()},
-            scroll_keybinds_tab: ScrollState::new(),
+            main_tab: MainTab { status: Tab::new(), backup: Tab::new(), files: Tab::new() },
+            keybinds_tab: Tab::new(),
         }
     }
 

@@ -94,7 +94,7 @@ fn render_system_status(frame: &mut Frame, area: Rect, app: &mut App) {
         }
     }
     lines.extend(
-        app.conf_files.iter().map(|conf| {
+        app.conf_files.iter().map(|conf: &PathBuf| {
             Line::from("   ".to_string() + conf.clone().file_name().unwrap().to_str().unwrap())//this looks awful
         })
     );
@@ -102,14 +102,14 @@ fn render_system_status(frame: &mut Frame, area: Rect, app: &mut App) {
     let content_length: usize = lines.len();
     let viewport_length: usize = area.height.saturating_sub(2) as usize;
 
-    let paragraph = Paragraph::new(Text::from(lines))
+    let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
             Block::bordered()
                 .title(" System status ")
         )
         .scroll((
             if content_length > viewport_length {
-                app.scroll_main_tab.status_scroll.position as u16
+                app.main_tab.status.scroll.position as u16
             } else {
                 0
             },
@@ -119,14 +119,14 @@ fn render_system_status(frame: &mut Frame, area: Rect, app: &mut App) {
     frame.render_widget(paragraph, area);
 
     if content_length > viewport_length {
-        app.scroll_main_tab.status_scroll.update(
+        app.main_tab.status.scroll.update(
             content_length,
             viewport_length,
         );
 
         let scrollbar: Scrollbar<'_> = Scrollbar::new(ScrollbarOrientation::VerticalRight);
 
-        let mut scrollbar_state: ScrollbarState = app.scroll_main_tab.status_scroll.scrollbar_state();
+        let mut scrollbar_state: ScrollbarState = app.main_tab.status.scroll.scrollbar_state();
 
         frame.render_stateful_widget(
             scrollbar,
@@ -151,13 +151,13 @@ fn render_backup(frame: &mut Frame, area: Rect, app: &mut App) {
     let content_length: usize = lines.len();
     let viewport_length: usize = area.height.saturating_sub(2) as usize;
 
-    let paragraph = Paragraph::new(Text::from(lines))
+    let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(
             Block::bordered().title(" Backups ")
         )
         .scroll((
             if content_length > viewport_length {
-                app.scroll_main_tab.backup_scroll.position as u16
+                app.main_tab.backup.scroll.position as u16
             } else {
                 0
             },
@@ -167,10 +167,10 @@ fn render_backup(frame: &mut Frame, area: Rect, app: &mut App) {
     frame.render_widget(paragraph, area);
 
     if content_length > viewport_length {
-        app.scroll_main_tab.backup_scroll.update(content_length, viewport_length);
+        app.main_tab.backup.scroll.update(content_length, viewport_length);
 
         let scrollbar: Scrollbar<'_> = Scrollbar::new(ScrollbarOrientation::VerticalRight);
-        let mut scrollbar_state: ScrollbarState = app.scroll_main_tab.backup_scroll .scrollbar_state();
+        let mut scrollbar_state: ScrollbarState = app.main_tab.backup.scroll.scrollbar_state();
 
         frame.render_stateful_widget(scrollbar, area, &mut scrollbar_state);
     }
@@ -193,7 +193,7 @@ fn render_hyprland_files(frame: &mut Frame, area: Rect, app: &mut App) {
     list_files(&mut lines, file_mng, true, String::from("hypr"));
 
     let title: String = {
-        if let Some(path) = dirs::config_dir().map(|path| path.join("hypr")) {
+        if let Some(path) = dirs::config_dir().map(|path: PathBuf| path.join("hypr")) {
             path.to_string_lossy().into_owned()
         }else{
             String::from(" Config not found! ")
@@ -203,11 +203,11 @@ fn render_hyprland_files(frame: &mut Frame, area: Rect, app: &mut App) {
     let content_length: usize = lines.len();
     let viewport_length: usize = area.height.saturating_sub(2) as usize;
 
-    let paragraph = Paragraph::new(Text::from(lines))
+    let paragraph: Paragraph<'_> = Paragraph::new(Text::from(lines))
         .block(Block::bordered().title(title))
         .scroll((
             if content_length > viewport_length {
-                app.scroll_main_tab.files_scroll.position as u16
+                app.main_tab.files.scroll.position as u16
             } else {
                 0
             },
@@ -217,10 +217,10 @@ fn render_hyprland_files(frame: &mut Frame, area: Rect, app: &mut App) {
     frame.render_widget(paragraph, area);
 
     if content_length > viewport_length {
-        app.scroll_main_tab.files_scroll.update(content_length, viewport_length);
+        app.main_tab.files.scroll.update(content_length, viewport_length);
 
         let scrollbar: Scrollbar<'_> = Scrollbar::new(ScrollbarOrientation::VerticalRight);
-        let mut scrollbar_state: ScrollbarState = app.scroll_main_tab.files_scroll.scrollbar_state();
+        let mut scrollbar_state: ScrollbarState = app.main_tab.files.scroll.scrollbar_state();
 
         frame.render_stateful_widget(scrollbar, area, &mut scrollbar_state);
     }
@@ -236,7 +236,7 @@ pub fn main_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
         .split(*area);
 
 
-    let first: std::rc::Rc<[Rect]> = Layout::default()
+    let rows: std::rc::Rc<[Rect]> = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
             Constraint::Percentage(67),
@@ -244,8 +244,11 @@ pub fn main_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
         ])
         .split(columns[0]);
 
+    app.main_tab.status.rect = rows[0];
+    app.main_tab.backup.rect = rows[1];
+    app.main_tab.files.rect = columns[1];
 
-    render_system_status(frame, first[0], app);
-    render_backup(frame, first[1], app);
+    render_system_status(frame, rows[0], app);
+    render_backup(frame, rows[1], app);
     render_hyprland_files(frame, columns[1], app);
 }

@@ -1,5 +1,6 @@
 ///Basic modules like backup
 pub mod basic;
+pub mod types;
 pub mod lua{
-    pub mod parser;
+    pub mod read_keybinds;
 }

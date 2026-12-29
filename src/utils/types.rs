@@ -1,7 +1,10 @@
-use ratatui::widgets::ScrollbarState;
+use std::path::PathBuf;
+use ratatui::{
+    layout::Rect,
+    widgets::ScrollbarState,
+};
 
-
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, Copy)]
 pub struct ScrollState {
     pub position: usize,
     pub content_length: usize,
@@ -40,4 +43,34 @@ impl ScrollState {
             .position(self.position)
             .viewport_content_length(self.viewport_length)
     }
+}
+
+#[derive(Debug, Clone)]
+pub struct Keybind {
+    pub key: String,
+    pub callback: String,
+    pub file: PathBuf,
+    pub line_number: usize,
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub struct Tab {
+    pub scroll: ScrollState,
+    pub rect: Rect,
+}
+
+impl Tab {
+    pub fn new() -> Self{
+        Self {
+            scroll: ScrollState::new(),
+            rect: Rect::default(),
+        }
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub struct MainTab {
+    pub status: Tab,
+    pub backup: Tab,
+    pub files: Tab,
 }
