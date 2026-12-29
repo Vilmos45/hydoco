@@ -1,11 +1,13 @@
 use std::{io, panic};
 use color_eyre::Result;
-use ratatui::crossterm::{
-    event::{DisableMouseCapture, EnableMouseCapture},
-    execute,
-    terminal::{self, EnterAlternateScreen, LeaveAlternateScreen},
+use ratatui::{
+    crossterm::{
+        event::{DisableMouseCapture, EnableMouseCapture},
+        execute,
+        terminal::{self, EnterAlternateScreen, LeaveAlternateScreen},
+    },
+    prelude::Frame,
 };
-
 pub type CrosstermTerminal = ratatui::Terminal<ratatui::backend::CrosstermBackend<std::io::Stderr>>;
 
 use crate::render::{ui, app::App, event::EventHandler};
@@ -24,8 +26,8 @@ impl Tui {
         terminal::enable_raw_mode()?;
         execute!(io::stderr(), EnterAlternateScreen, EnableMouseCapture)?;
 
-        let panic_hook = panic::take_hook();
-        panic::set_hook(Box::new(move |panic| {
+        let panic_hook: Box<dyn Fn(&panic::PanicHookInfo<'_>) + Send + Sync> = panic::take_hook();
+        panic::set_hook(Box::new(move |panic: &panic::PanicHookInfo<'_>| {
             Self::reset().expect("failed to reset the terminal");
             panic_hook(panic);
         }));
@@ -36,7 +38,7 @@ impl Tui {
     }
 
     pub fn draw(&mut self, app: &mut App) -> Result<()> {
-        self.terminal.draw(|frame| ui::render(app, frame))?;
+        self.terminal.draw(|frame: &mut Frame<'_>| ui::render(app, frame))?;
         Ok(())
     }
 

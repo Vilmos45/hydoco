@@ -16,7 +16,7 @@
 			"problemMatcher": [
 				"$rustc"
 			],
-			"group": "test",
+			"group": "build",
 			"label": "rust: cargo run"
 		},
 		{
@@ -27,6 +27,6 @@
 			],
 			"group": "build",
 			"label": "rust: cargo check"
-		}
+		},
 	]
 }
