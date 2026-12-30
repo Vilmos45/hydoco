@@ -6,6 +6,7 @@ use crate::render::app::App;
 use crate::utils::basic::backup;
 
 pub fn key_event(app: &mut App, key_e: KeyEvent) {
+    app.popup = 0;
     match key_e.code {
         KeyCode::Esc | KeyCode::Char('q') => app.quit(),
         KeyCode::Char('c') | KeyCode::Char('C') if key_e.modifiers == KeyModifiers::CONTROL => app.quit(),
@@ -19,26 +20,29 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
         KeyCode::Down | KeyCode::Char('k') => {
             match app.tab {
                 0 => {
-                    match app.selected_block {
+                    match app.selected {
                         0 => app.main_tab.files.scroll.scroll_down(),
                         1 => app.main_tab.status.scroll.scroll_down(),
                         _ => app.main_tab.backup.scroll.scroll_down(),
                     }
                 }
-                1 => app.keybinds_tab.scroll.scroll_down(),
+                1 => {
+                    //app.keybinds_tab.scroll.scroll_down();
+                    app.keybinds_tab.lists.select_next();
+                }
                 _ => {}
             }
         },
         KeyCode::Up | KeyCode::Char('j') => {
             match app.tab {
                 0 => {
-                    match app.selected_block {
+                    match app.selected {
                         0 => app.main_tab.files.scroll.scroll_up(),
                         1 => app.main_tab.status.scroll.scroll_up(),
                         _ => app.main_tab.backup.scroll.scroll_up(),
                     }
                 }
-                1 => app.keybinds_tab.scroll.scroll_up(),
+                1 => app.keybinds_tab.lists.select_previous(),
                 _ => {}
             }
         },
@@ -52,7 +56,7 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
             let pos: Position = (mouse.column, mouse.row).into();
             match app.tab {
                 0 => {
-                    app.selected_block = if app.main_tab.files.rect.contains(pos) {
+                    app.selected = if app.main_tab.files.rect.contains(pos) {
                         0
                     } else if app.main_tab.status.rect.contains(pos) {
                         1
@@ -79,13 +83,13 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
         MouseEventKind::ScrollDown => {
             match app.tab {
                 0 => {
-                    match app.selected_block {
+                    match app.selected {
                         0 => app.main_tab.files.scroll.scroll_down(),
                         1 => app.main_tab.status.scroll.scroll_down(),
                         _ => app.main_tab.backup.scroll.scroll_down(),
                     }
                 }
-                1 => app.keybinds_tab.scroll.scroll_down(),
+                1 => app.keybinds_tab.lists.select_next(),
                 _ => {}
             }
         }
@@ -93,13 +97,13 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
         MouseEventKind::ScrollUp => {
             match app.tab {
                 0 => {
-                    match app.selected_block {
+                    match app.selected {
                         0 => app.main_tab.files.scroll.scroll_up(),
                         1 => app.main_tab.status.scroll.scroll_up(),
                         _ => app.main_tab.backup.scroll.scroll_up(),
                     }
                 }
-                1 => app.keybinds_tab.scroll.scroll_up(),
+                1 => app.keybinds_tab.lists.select_previous(),
                 _ => {}
             }
         }

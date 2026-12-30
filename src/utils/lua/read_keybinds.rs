@@ -75,7 +75,7 @@ impl Visitor for BindVisitor {
         let line_number: usize = call.start_position().expect("Could not get lua line number :(").line();
 
         self.binds.push(ParsedBind {
-            key: key.to_string(),
+            key: key.trim().to_string(),
             callback: callback.to_string(),
             line_number,
         });
