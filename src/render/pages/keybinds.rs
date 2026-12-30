@@ -10,12 +10,12 @@ use crate::{render::app::App, utils::types::Keybind};
 
 pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
     let chunks = Layout::default()
-    .direction(Direction::Vertical)
-    .constraints([
-        Constraint::Min(1),
-        Constraint::Length(1),
-    ])
-    .split(*area);
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Min(1),
+            Constraint::Length(1),
+        ])
+        .split(*area);
 
     let list: List<'_> = List::new(
         app.keybinds.iter().map(|bind: &Keybind| {
@@ -52,7 +52,7 @@ pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
 
     frame.render_stateful_widget(list, chunks[0],  &mut app.keybinds_tab.lists);
 
-    let mut scrollbar_state = ScrollbarState::new(app.keybinds.len())
+    let mut scrollbar_state: ScrollbarState = ScrollbarState::new(app.keybinds.len())
         .position(
             app.keybinds_tab.lists.offset()
         )
@@ -60,7 +60,7 @@ pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
             area.height.saturating_sub(2) as usize
         );
 
-    let scrollbar = Scrollbar::new(
+    let scrollbar: Scrollbar<'_> = Scrollbar::new(
         ScrollbarOrientation::VerticalRight
     );
 
