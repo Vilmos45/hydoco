@@ -11,7 +11,7 @@ Download the latest available release, and you are ready to go! You may want to 
 I'm trying to make hydoco work with every possible hyprland configuration, but there's no guarantee, that it will also work with yours.
 
 ## Features:
-#### parameters:\
+#### parameters:
 Ex: `hydoco -- param1 param2 param3` or with cargo `cargo run -- param1 param2 param3`
 - no-welcome: does not show a welcome popup
 #### visualize:

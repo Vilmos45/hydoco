@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-use ratatui::layout::Rect;
+use ratatui::{layout::Rect, widgets::ListState};
 
 use crate::utils::{
     basic::{
@@ -17,11 +17,11 @@ pub struct App {
     pub tab: u8,
     pub header:Vec<Rect>,
     pub popup: u8,
-    pub selected_block: u8,
+    pub selected: usize,
     pub conf_files: Vec<PathBuf>,
     pub keybinds: Vec<Keybind>,
     pub main_tab: MainTab,
-    pub keybinds_tab: Tab,
+    pub keybinds_tab: KeybindsTab,
 }
 
 impl App {
@@ -34,11 +34,11 @@ impl App {
             tab: 0,
             header: Vec::new(),
             popup: 0,
-            selected_block: 0,
+            selected: 0,
             conf_files,
             keybinds,
-            main_tab: MainTab { status: Tab::new(), backup: Tab::new(), files: Tab::new() },
-            keybinds_tab: Tab::new(),
+            main_tab: MainTab { status: Blck::new(), backup: Blck::new(), files: Blck::new() },
+            keybinds_tab: KeybindsTab { lists: ListState::default() },
         }
     }
 
@@ -50,13 +50,15 @@ impl App {
 
     pub fn next_tab(&mut self) {
         self.popup = 0;
+        self.selected = 0;
         if let Some(res) = self.tab.checked_add(1) {
-            self.tab = res % 6;//6 tabs
+            self.tab = res % 6;
         }
     }
 
     pub fn previous_tab(&mut self) {
         self.popup = 0;
+        self.selected = 0;
         if let Some(res) = self.tab.checked_sub(1) {
             self.tab = res % 6;
         }

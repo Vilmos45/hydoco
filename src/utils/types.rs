@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use ratatui::{
     layout::Rect,
-    widgets::ScrollbarState,
+    widgets::{ScrollbarState, ListState,},
 };
 
 #[derive(Debug, Default, Clone, Copy)]
@@ -54,12 +54,12 @@ pub struct Keybind {
 }
 
 #[derive(Debug, Default, Clone, Copy)]
-pub struct Tab {
+pub struct Blck {
     pub scroll: ScrollState,
     pub rect: Rect,
 }
 
-impl Tab {
+impl Blck {
     pub fn new() -> Self{
         Self {
             scroll: ScrollState::new(),
@@ -70,7 +70,12 @@ impl Tab {
 
 #[derive(Debug, Default, Clone, Copy)]
 pub struct MainTab {
-    pub status: Tab,
-    pub backup: Tab,
-    pub files: Tab,
+    pub status: Blck,
+    pub backup: Blck,
+    pub files: Blck,
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub struct KeybindsTab {
+    pub lists: ListState,
 }

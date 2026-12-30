@@ -1,17 +1,23 @@
 use ratatui::{
     Frame,
-    layout::{Alignment, Rect},
-    style::{Color, Style},
-    widgets::{Block, Paragraph, Borders, Scrollbar, ScrollbarOrientation},
+    layout::{Alignment, Rect, Layout, Direction, Constraint},
+    style::{Color, Style, Modifier},
+    widgets::{Block, List, ScrollbarState, Scrollbar, ScrollbarOrientation},
     text::{Line, Span},
 };
 use crate::{render::app::App, utils::types::Keybind};
 
 
 pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
-    let mut lines: Vec<Line> = Vec::new();
-    lines.push(Line::from("If you are not sure about which key is which, use the 'wev' command in a terminal").alignment(Alignment::Center));
-    lines.extend(
+    let chunks = Layout::default()
+    .direction(Direction::Vertical)
+    .constraints([
+        Constraint::Min(1),
+        Constraint::Length(1),
+    ])
+    .split(*area);
+
+    let list: List<'_> = List::new(
         app.keybinds.iter().map(|bind: &Keybind| {
             Line::from(vec![
                 Span::styled(
@@ -31,29 +37,32 @@ pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
                 ),
             ])
         })
-    );
-    let llen: usize = lines.len();
-
-    let paragraph: Paragraph<'_> = Paragraph::new(lines)
-        .block(Block::default().borders(Borders::ALL)
-        .title(format!(" {} keybinds found ", app.keybinds.len())))
-        .scroll((
-            app.keybinds_tab.scroll.position as u16,
-            0,
+        ).style(Color::White)
+        .highlight_style(Modifier::REVERSED)
+        .highlight_symbol("> ")
+        .block(
+            Block::bordered()
+            .title(format!(" {} keybinds found ", app.keybinds.len()))
+            .title_bottom(
+                Line::from(
+                    " If unsure which key is which, use 'wev' "
+                )
+                .alignment(Alignment::Center)
         ));
 
-    frame.render_widget(paragraph, *area);
+    frame.render_stateful_widget(list, chunks[0],  &mut app.keybinds_tab.lists);
 
-    let viewport_length: usize = area.height.saturating_sub(2) as usize;
+    let mut scrollbar_state = ScrollbarState::new(app.keybinds.len())
+        .position(
+            app.keybinds_tab.lists.offset()
+        )
+        .viewport_content_length(
+            area.height.saturating_sub(2) as usize
+        );
 
-    app.keybinds_tab.scroll.update(
-        llen,
-        viewport_length,
+    let scrollbar = Scrollbar::new(
+        ScrollbarOrientation::VerticalRight
     );
-
-    let scrollbar: Scrollbar<'_> = Scrollbar::new(ScrollbarOrientation::VerticalRight);
-
-    let mut scrollbar_state: ratatui::widgets::ScrollbarState = app.keybinds_tab.scroll.scrollbar_state();
 
     frame.render_stateful_widget(
         scrollbar,
