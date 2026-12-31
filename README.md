@@ -14,7 +14,7 @@ I'm trying to make hydoco work with every possible hyprland configuration, but t
 #### parameters:
 Ex: `hydoco -- param1 param2 param3` or with cargo `cargo run -- param1 param2 param3`
 - no-welcome: does not show a welcome popup
-#### visualize:
+#### Pages:
 ###### Main page:
 - some downloaded hyprlnad-related apps
 - all of your lua files
@@ -27,6 +27,7 @@ Ex: `hydoco -- param1 param2 param3` or with cargo `cargo run -- param1 param2 p
 - Q, CTRL + C, ESC: exit
 - TAB , right/left arrows (or clicking the tab name): to navigatebetween tabs
 - Ctrl + S: create a backup
+- Ctrl + Shift + O: writes out the modified settings, to the according files (be careful, always backup your files before modifying your config)
 
 ### Keybinds
 see\

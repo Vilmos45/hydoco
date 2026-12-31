@@ -10,13 +10,13 @@ use crate::render::{
 
 use std::env;
 use color_eyre::Result;
-use ratatui::{backend::CrosstermBackend, Terminal};
+use ratatui::{backend::CrosstermBackend, Terminal, layout::Alignment, text::Text};
 
 fn main() -> Result<()> {
     let args: Vec<String> = env::args().collect();
     let mut app: App = App::new();
     if !args.contains(&"no-welcome".to_string()) {
-         app.popup = 1;//welcome popup
+        app.popup = Some(Text::from("Welcome to HyDoCo!\nPress 'Esc', 'Ctrl-C' or 'q' to quit.\nPress 'TAB' to switch between widgets.").alignment(Alignment::Center));
     }
 
     // Initialize the terminal user interface.

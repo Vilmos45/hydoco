@@ -1,7 +1,7 @@
 use ratatui::{
     Frame,
     layout::Alignment,
-    prelude::*,
+    prelude::{Rect, Constraint, Direction, Layout},
     style::{Color, Style},
     widgets::{Block, BorderType, Paragraph, Tabs, Borders},
 };
@@ -32,7 +32,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
     render_content(frame, layout[2], app);
 
-    render_popup(&app.popup, frame, &layout[2]);
+    render_popup(frame, &layout[2], app.popup.clone());
 }
 
 fn render_title(frame: &mut Frame, area: Rect) {

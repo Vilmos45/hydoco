@@ -1,20 +1,32 @@
 use ratatui::{
     crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind, MouseButton},
     prelude::{Rect, Position},
+    text::Text
 };
 use crate::render::app::App;
-use crate::utils::basic::backup;
+use crate::utils::{
+    basic::backup,
+    lua::read_keybinds::write_keybinds,
+};
 
 pub fn key_event(app: &mut App, key_e: KeyEvent) {
-    app.popup = 0;
+    app.popup = None;
     match key_e.code {
         KeyCode::Esc | KeyCode::Char('q') => app.quit(),
         KeyCode::Char('c') | KeyCode::Char('C') if key_e.modifiers == KeyModifiers::CONTROL => app.quit(),
         KeyCode::Right | KeyCode::Char('\t') => app.next_tab(),
         KeyCode::Left => app.previous_tab(),
+        KeyCode::Char('O') if key_e.modifiers == KeyModifiers::CONTROL => {
+            let res: Result<usize, std::io::Error> = write_keybinds(&mut app.keybinds);
+            if res.is_ok() {
+                app.popup = Some(Text::from(format!(":)\nSuccesfully rewrote {} lines!", res.unwrap())));
+            }else{
+                app.popup = Some(Text::from(format!(":(\nCould not write out modifications!\n{}", res.unwrap())));
+            }
+        },
         KeyCode::Char('s') | KeyCode::Char('S') if key_e.modifiers == KeyModifiers::CONTROL => {
-            if backup().is_err(){
-                app.popup = 2;
+            if backup(&mut app.popup).is_err(){
+                app.popup = Some(Text::from("Could not backup configuration files :("));
             }
         },
         KeyCode::Down | KeyCode::Char('k') => {
@@ -70,7 +82,7 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
             }
         },
         MouseEventKind::Down(MouseButton::Left) => {
-            app.popup = 0;
+            app.popup = None;
 
             if mouse.row == app.header.first().map_or(0, |r: &Rect| r.y) {
                 if let Some(index) = app.header.iter().position(|rect: &Rect| {
@@ -89,7 +101,9 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
                         _ => app.main_tab.backup.scroll.scroll_down(),
                     }
                 }
-                1 => app.keybinds_tab.lists.select_next(),
+                1 => {
+                    app.keybinds_tab.lists.scroll_down_by(5);
+                }
                 _ => {}
             }
         }
@@ -103,7 +117,9 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
                         _ => app.main_tab.backup.scroll.scroll_up(),
                     }
                 }
-                1 => app.keybinds_tab.lists.select_previous(),
+                1 => {
+                    app.keybinds_tab.lists.scroll_up_by(5);
+                }
                 _ => {}
             }
         }

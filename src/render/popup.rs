@@ -1,28 +1,26 @@
 use ratatui::{
     Frame,
-    layout::Alignment,
-    prelude::*,
-    //style::{Color, Style},
-    widgets::{Block, Paragraph, Clear},
+    prelude::{Constraint::Length, Rect, Line},
+    text::Text,
+    widgets::{Block, Clear, Paragraph},
 };
-fn popup_paragraph( frame: &mut Frame, area: &Rect, paragraph: Paragraph<'_>, width: u16, height: u16){
-    let centered_area = area.centered(Constraint::Percentage(width), Constraint::Percentage(height));
+
+fn popup_paragraph( frame: &mut Frame, area: &Rect, paragraph: Paragraph<'_>, width: &u16, height: &u16){
+    let centered_area = area.centered(Length(*width), Length(*height));
     frame.render_widget(Clear, centered_area);
-    frame.render_widget(paragraph.block(Block::bordered().title("Popup")), centered_area);
+    frame.render_widget(paragraph.block(Block::bordered().title(" Popup ")), centered_area);
 }
 
-/// 0: nothing
-/// 1: welcome
-/// 2: unsuccesful backup
-pub fn render_popup(popup: &u8, frame: &mut Frame, area: &Rect){
-    match popup {
-        0 => {return},
-        1 => {
-            popup_paragraph(frame, area, Paragraph::new("Welcome to HyDoCo!\nPress 'Esc', 'Ctrl-C' or 'q' to quit.\nPress 'TAB' to switch between widgets.").alignment(Alignment::Center),45, 25);
-        },
-        2 => {
-            popup_paragraph(frame, area, Paragraph::new("Could not backup configuration files :("), 45, 10);
-        },
-        _ => {return},
+pub fn render_popup(frame: &mut Frame, area: &Rect, text: Option<Text<'_>>) {
+    if text.is_some(){
+        let text: Text<'_> = text.unwrap();
+
+        let width: u16 = text.lines.iter()
+            .map(|line: &Line<'_>| line.width())
+            .max()
+            .unwrap_or(0) as u16;
+        let height: u16 = text.lines.len() as u16;
+
+        popup_paragraph(frame, area, Paragraph::new(text), &(width + 6).min(area.width), &(height + 2).min(area.height));
     }
 }

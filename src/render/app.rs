@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-use ratatui::{layout::Rect, widgets::ListState};
+use ratatui::{layout::Rect, widgets::ListState, text::Text};
 
 use crate::utils::{
     basic::{
@@ -16,7 +16,7 @@ pub struct App {
     pub should_quit: bool,
     pub tab: u8,
     pub header:Vec<Rect>,
-    pub popup: u8,
+    pub popup: Option<Text<'static>>,
     pub selected: usize,
     pub conf_files: Vec<PathBuf>,
     pub keybinds: Vec<Keybind>,
@@ -33,7 +33,7 @@ impl App {
             should_quit: false,
             tab: 0,
             header: Vec::new(),
-            popup: 0,
+            popup: None,
             selected: 0,
             conf_files,
             keybinds,
@@ -49,7 +49,7 @@ impl App {
     }
 
     pub fn next_tab(&mut self) {
-        self.popup = 0;
+        self.popup = None;
         self.selected = 0;
         if let Some(res) = self.tab.checked_add(1) {
             self.tab = res % 6;
@@ -57,7 +57,7 @@ impl App {
     }
 
     pub fn previous_tab(&mut self) {
-        self.popup = 0;
+        self.popup = None;
         self.selected = 0;
         if let Some(res) = self.tab.checked_sub(1) {
             self.tab = res % 6;

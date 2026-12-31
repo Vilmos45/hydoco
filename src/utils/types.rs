@@ -49,8 +49,10 @@ impl ScrollState {
 pub struct Keybind {
     pub key: String,
     pub callback: String,
+    pub description: Option<String>,
     pub file: PathBuf,
     pub line_number: usize,
+    pub modified: bool,
 }
 
 #[derive(Debug, Default, Clone, Copy)]

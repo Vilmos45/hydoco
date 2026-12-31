@@ -6,7 +6,7 @@ use std::{
 };
 
 use chrono::Local;
-use ratatui::layout::Rect;
+use ratatui::{layout::Rect, text::Text};
 
 pub fn calculate_tab_areas(area: Rect) -> Vec<Rect> {
     const NAMES: [&str; 6] = [
@@ -69,11 +69,12 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> io::Result<()> {
     Ok(())
 }
 
-pub fn backup() -> io::Result<()> {
+pub fn backup(popup: &mut Option<Text<'_>>) -> io::Result<()> {
     let config_dir: PathBuf = dirs::config_dir().ok_or(std::io::ErrorKind::NotFound)?;
     let source: PathBuf = config_dir.join("hypr");
     let backup: PathBuf = config_dir.join("hypr-backup/".to_string() + &Local::now().format("%Y-%m-%d").to_string() + ".bak");
     copy_dir_recursive(&source, &backup)?;
+    *popup = Some(Text::from(format!("Succesfully saved config to\n{}", backup.to_string_lossy())));
 
     Ok(())
 }

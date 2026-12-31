@@ -1,5 +1,9 @@
 use ratatui::{
-    Frame, layout::Alignment, prelude::*, style::{Color, Style}, widgets::{Block, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState},
+    Frame,
+    layout::Alignment,
+    prelude::{Line, Span, Modifier, Rect, Text, Constraint, Direction, Layout},
+    style::{Color, Style},
+    widgets::{Block, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState},
 };
 use std::{fs::DirEntry, path::PathBuf};
 use crate::render::app::App;
@@ -194,7 +198,7 @@ fn render_hyprland_files(frame: &mut Frame, area: Rect, app: &mut App) {
 
     let title: String = {
         if let Some(path) = dirs::config_dir().map(|path: PathBuf| path.join("hypr")) {
-            path.to_string_lossy().into_owned()
+            format!(" {} ", path.to_string_lossy().into_owned())
         }else{
             String::from(" Config not found! ")
         }
