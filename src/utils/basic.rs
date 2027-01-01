@@ -5,10 +5,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use chrono::Local;
+use time_format::{strftime_utc, now};
 use ratatui::{layout::Rect, text::Text};
 
-pub fn calculate_tab_areas(area: Rect) -> Vec<Rect> {
+pub fn get_tab_areas(area: Rect) -> Vec<Rect> {
     const NAMES: [&str; 6] = [
         "Main",
         "Keybinds",
@@ -38,12 +38,8 @@ pub fn calculate_tab_areas(area: Rect) -> Vec<Rect> {
 
 pub fn get_conf_dir() -> PathBuf{
     match dirs::config_dir() {
-        Some(t) =>{
-            t
-        }
-        None => {
-            panic!("Failed to get config files!")
-        }
+        Some(t) => t,
+        None => panic!("Failed to get config files!"),
     }
 }
 
@@ -72,7 +68,7 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> io::Result<()> {
 pub fn backup(popup: &mut Option<Text<'_>>) -> io::Result<()> {
     let config_dir: PathBuf = dirs::config_dir().ok_or(std::io::ErrorKind::NotFound)?;
     let source: PathBuf = config_dir.join("hypr");
-    let backup: PathBuf = config_dir.join("hypr-backup/".to_string() + &Local::now().format("%Y-%m-%d").to_string() + ".bak");
+    let backup: PathBuf = config_dir.join("hypr-backup/".to_string() + &strftime_utc("%Y-%m-%d", now().unwrap()).unwrap().to_string() + ".bak");
     copy_dir_recursive(&source, &backup)?;
     *popup = Some(Text::from(format!("Succesfully saved config to\n{}", backup.to_string_lossy())));
 
@@ -81,7 +77,7 @@ pub fn backup(popup: &mut Option<Text<'_>>) -> io::Result<()> {
 
 pub fn get_configs(dir: &Path) -> Vec<PathBuf> {
     match find_configs(dir){
-        Ok(t) => {t},
+        Ok(t) => t,
         Err(e) => {
             eprintln!("Failed to get config files: {e}");
             Vec::new()

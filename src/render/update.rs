@@ -38,10 +38,7 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
                         _ => app.main_tab.backup.scroll.scroll_down(),
                     }
                 }
-                1 => {
-                    //app.keybinds_tab.scroll.scroll_down();
-                    app.keybinds_tab.lists.select_next();
-                }
+                1 => app.keybinds_tab.lists.select_next(),
                 _ => {}
             }
         },
@@ -58,7 +55,22 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
                 _ => {}
             }
         },
-        _ => (),
+        KeyCode::Enter => {
+            match app.tab {
+                1 => app.keybinds_tab.is_editing = !app.keybinds_tab.is_editing,
+                _ => {}
+            }
+        },
+        _ => {
+            match app.tab {
+                1 => {
+                    if app.keybinds_tab.is_editing{
+                        app.keybinds_tab.textarea.input(key_e);
+                    }
+                },
+                _ => {}
+            }
+        },
     };
 }
 
@@ -101,9 +113,7 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
                         _ => app.main_tab.backup.scroll.scroll_down(),
                     }
                 }
-                1 => {
-                    app.keybinds_tab.lists.scroll_down_by(5);
-                }
+                1 => app.keybinds_tab.lists.scroll_down_by(5),
                 _ => {}
             }
         }
@@ -117,9 +127,7 @@ pub fn mouse_event(app: &mut App, mouse: MouseEvent){
                         _ => app.main_tab.backup.scroll.scroll_up(),
                     }
                 }
-                1 => {
-                    app.keybinds_tab.lists.scroll_up_by(5);
-                }
+                1 => app.keybinds_tab.lists.scroll_up_by(5),
                 _ => {}
             }
         }

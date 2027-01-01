@@ -13,7 +13,7 @@ use crate::render::{
     },
     popup::render_popup,
 };
-use crate::utils::basic::calculate_tab_areas;
+use crate::utils::basic::get_tab_areas;
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let area = frame.area();
@@ -47,7 +47,7 @@ fn render_title(frame: &mut Frame, area: Rect) {
 }
 
 fn render_tabs(frame: &mut Frame, area: Rect, app: &mut App) {
-    app.header = calculate_tab_areas(area);
+    app.header = get_tab_areas(area);
     let tabs: Tabs<'_> = Tabs::new(vec![
         "Main",
         "Keybinds",

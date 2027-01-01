@@ -3,6 +3,7 @@ use ratatui::{
     layout::Rect,
     widgets::{ScrollbarState, ListState,},
 };
+use ratatui_textarea::TextArea;
 
 #[derive(Debug, Default, Clone, Copy)]
 pub struct ScrollState {
@@ -77,7 +78,9 @@ pub struct MainTab {
     pub files: Blck,
 }
 
-#[derive(Debug, Default, Clone, Copy)]
+#[derive(Debug, Default, Clone)]
 pub struct KeybindsTab {
     pub lists: ListState,
+    pub is_editing: bool,
+    pub textarea: TextArea<'static>,
 }
