@@ -1,6 +1,5 @@
 use std::path::PathBuf;
 use ratatui::{layout::Rect, widgets::ListState, text::Text};
-use ratatui_textarea::TextArea;
 
 use crate::utils::{
     basic::{
@@ -39,7 +38,7 @@ impl App {
             conf_files,
             keybinds,
             main_tab: MainTab { status: Blck::new(), backup: Blck::new(), files: Blck::new() },
-            keybinds_tab: KeybindsTab { lists: ListState::default(), is_editing: false, textarea: TextArea::default() },
+            keybinds_tab: KeybindsTab { lists: ListState::default(), is_editing: false, textarea: None, shown_selected: 0 },
         }
     }
 

@@ -14,8 +14,8 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
     match key_e.code {
         KeyCode::Esc | KeyCode::Char('q') => app.quit(),
         KeyCode::Char('c') | KeyCode::Char('C') if key_e.modifiers == KeyModifiers::CONTROL => app.quit(),
-        KeyCode::Right | KeyCode::Char('\t') => app.next_tab(),
-        KeyCode::Left => app.previous_tab(),
+        KeyCode::Right | KeyCode::Char('\t') if !app.keybinds_tab.is_editing => app.next_tab(),
+        KeyCode::Left if !app.keybinds_tab.is_editing => app.previous_tab(),
         KeyCode::Char('O') if key_e.modifiers == KeyModifiers::CONTROL => {
             let res: Result<usize, std::io::Error> = write_keybinds(&mut app.keybinds);
             if res.is_ok() {
@@ -29,7 +29,7 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
                 app.popup = Some(Text::from("Could not backup configuration files :("));
             }
         },
-        KeyCode::Down | KeyCode::Char('k') => {
+        KeyCode::Down | KeyCode::Char('k') if !app.keybinds_tab.is_editing => {
             match app.tab {
                 0 => {
                     match app.selected {
@@ -42,7 +42,7 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
                 _ => {}
             }
         },
-        KeyCode::Up | KeyCode::Char('j') => {
+        KeyCode::Up | KeyCode::Char('j') if !app.keybinds_tab.is_editing => {
             match app.tab {
                 0 => {
                     match app.selected {
@@ -65,7 +65,7 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
             match app.tab {
                 1 => {
                     if app.keybinds_tab.is_editing{
-                        app.keybinds_tab.textarea.input(key_e);
+                        app.keybinds_tab.textarea.as_mut().unwrap().input(key_e);
                     }
                 },
                 _ => {}
@@ -73,6 +73,7 @@ pub fn key_event(app: &mut App, key_e: KeyEvent) {
         },
     };
 }
+
 
 pub fn mouse_event(app: &mut App, mouse: MouseEvent){
         match mouse.kind {

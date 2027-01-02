@@ -1,32 +1,64 @@
 use ratatui::{
     Frame,
-    layout::{Alignment, Rect, Layout, Constraint, Direction},
-    style::{Color, Style, Modifier},
-    widgets::{Block, List, ScrollbarState, Scrollbar, ScrollbarOrientation},
-    text::{Line, Span},
+    layout::{Alignment, Constraint, Direction, Layout, Rect},
+    style::{Color, Modifier, Style}, text::{Line, Span},
+    widgets::{Block, BorderType, List, Scrollbar, ScrollbarOrientation, ScrollbarState},
+    text::Text,
 };
 use crate::{render::app::App, utils::types::Keybind};
 use ratatui_textarea::TextArea;
 
 
 fn render_editor(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {
+    let rows: std::rc::Rc<[Rect]> = Layout::default()
+            .direction(Direction::Vertical)
+            .constraints([
+                Constraint::Percentage(65),
+                Constraint::Percentage(35),
+            ])
+            .split(*area);
+
     if let Some(selected) = app.keybinds_tab.lists.selected() {
         let bind: &Keybind = &app.keybinds[selected];
-        app.keybinds_tab.textarea = TextArea::new(vec![
-            format!("Key: {}", bind.key),
-            format!("Callback: {}", bind.callback),
-            format!("Description: {}", bind.description.clone().unwrap_or_default()),
-            format!("File: {}", bind.file.to_string_lossy()),
-            format!("Line Number: {}", bind.line_number),
-        ]);
+        if app.keybinds_tab.textarea.is_none() || app.keybinds_tab.shown_selected != selected {
+            app.keybinds_tab.shown_selected = selected;
+            app.keybinds_tab.textarea = Some(TextArea::new(vec![
+                format!(" Key: {}", bind.key),
+                format!(" \nCallback: {}", bind.callback),
+                format!(" \nDescription: {}", bind.description.clone().unwrap_or_default()),
+            ]));
+        }
     }
 
     let block: Block<'_> = Block::bordered()
         .title(" Keybind Editor ")
-        .title_alignment(Alignment::Center);
+        .title_alignment(Alignment::Center)
+        .border_type(BorderType::Rounded)
+        .border_style(Style::new().green());
 
-    frame.render_widget(&block, *area);
-    frame.render_widget(&app.keybinds_tab.textarea, block.inner(*area));
+    let centered = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Min(0),
+            Constraint::Length(5),//5 rows
+            Constraint::Min(0),
+        ])
+        .split(block.inner(rows[0]));
+
+    frame.render_widget(&block, rows[0]);
+    frame.render_widget(
+        app.keybinds_tab.textarea.as_ref().unwrap(),
+        centered[1],
+    );
+
+    frame.render_widget(
+        Text::from(vec![
+            Line::from(format!("   File: {}", &app.keybinds[app.keybinds_tab.shown_selected].file.to_string_lossy()),)
+                .style(Style::new().fg(Color::DarkGray)),
+            Line::from(format!("   Line Number: {}", &app.keybinds[app.keybinds_tab.shown_selected].line_number),)
+                .style(Style::new().fg(Color::DarkGray)),
+        ]),
+        rows[1]);
 }
 
 pub fn keybinds_page(frame: &mut Frame<'_>, area: &Rect, app: &mut App) {

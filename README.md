@@ -1,10 +1,10 @@
 # HyDoCo - Hyparland Dots Costumizer
 You can costumize your hyprland presets, configs, with this lightweight terminal app.\
 **Vilmos45:** ![Hackatime Badge](https://hackatime.hackclub.com/api/v1/badge/U0B9Z81761H/repo/Vilmos45/hydoco)\
-This is a TUI (terminal user interface) Hyprland Dots Costumizer, written in rust. It is based on ratatui's templates.
+This is a lightweight TUI (terminal user interface) Hyprland Dots Costumizer, written in rust. It is based on ratatui's templates, reads lua files via full-moon, and uses crossterm as backend.
 
 ## Dependencies:
-Nothing yet, probably a working linux system. Could this run on a potato?
+Nothing yet, probably a working linux system.
 
 ## How to run:
 Download the latest available release, and you are ready to go! You may want to give it sudo permisiion.
@@ -22,6 +22,12 @@ Ex: `hydoco -- param1 param2 param3` or with cargo `cargo run -- param1 param2 p
 - every other file in your /hypr folder
 ###### Keybinds page:
 - your keybinds (key vombination, what does it do, from wich file, wich line)
+- here you can edit them:
+    - first select the keybind (Up-Down arrows/j-k)
+    - press Enter to enter the editor
+    - here you can rewrite your keybinds, and what they do, and their descriptions
+    - to exit press enter again
+    - when you're done, press Ctrl+ Shift + O to write out your changes in the appropriate files (remember to back-up before)
 
 #### Shortcuts:
 - Q, CTRL + C, ESC: exit
@@ -73,7 +79,8 @@ backup
 
 ## How to build:
 You need:
-- a rust compiler
+- a rust compiler (cargo)
+- the crates from the .toml, or a network connection
 
 Just run the `./build.sh` (cargo build) to build, the build will be generated in target/release. Then run: `cargo run` to run the project.
 

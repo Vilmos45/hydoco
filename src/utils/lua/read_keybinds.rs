@@ -6,9 +6,7 @@ use std::{
 };
 use crate::utils::types::Keybind;
 use full_moon::{
-    ast::{
-        Ast, Field, Call, Expression, FunctionArgs, FunctionCall, Suffix, punctuated::Iter,
-    },
+    ast::{Ast, Field, Call, Expression, FunctionArgs, FunctionCall, Suffix, punctuated::Iter},
     node::Node,
     visitors::Visitor,
 };
@@ -110,7 +108,28 @@ impl Visitor for BindVisitor {
             return;
         };
 
-        let description: Option<String> = match args.next() {
+
+        let is_hl_bind = call.prefix().to_string().trim() == "hl.bind";
+
+        let (key, callback, description_expr) = if is_hl_bind {
+            (
+                first.to_string(),
+                second,
+                args.next(),
+            )
+        } else {
+            let Some(third) = args.next() else {
+                return;
+            };
+
+            (
+                format!("{} {}", first, second),
+                third,
+                args.next(),
+            )
+        };
+
+        let description: Option<String> = match description_expr {
             Some(Expression::TableConstructor(table)) => {
                 table.fields().iter().find_map(|field| {
                     match field {
@@ -119,7 +138,7 @@ impl Visitor for BindVisitor {
                         {
                             match &**value {
                                 Expression::String(token) => {
-                                    let raw: String = token.to_string();
+                                    let raw = token.to_string();
                                     Some(raw[1..raw.len() - 1].to_string())
                                 }
                                 _ => None,
@@ -130,26 +149,6 @@ impl Visitor for BindVisitor {
                 })
             }
             _ => None,
-        };
-
-        let (key, callback) = if first.to_string().contains("CTRL")
-            || first.to_string().contains("ALT")
-            || first.to_string().contains("SHIFT")
-            || first.to_string().contains("SUPER")
-        {
-            let Some(third) = args.next() else {
-                return;
-            };
-
-            (
-                format!("{} {}", first, second),
-                third.to_string(),
-            )
-        } else {
-            (
-                first.to_string(),
-                second.to_string(),
-            )
         };
 
         let line_number: usize = call.start_position().expect("Could not get lua line number :(").line();

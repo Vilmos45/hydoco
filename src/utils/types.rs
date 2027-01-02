@@ -82,5 +82,6 @@ pub struct MainTab {
 pub struct KeybindsTab {
     pub lists: ListState,
     pub is_editing: bool,
-    pub textarea: TextArea<'static>,
+    pub textarea: Option<TextArea<'static>>,
+    pub shown_selected: usize,
 }
